@@ -3,6 +3,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 export async function analyzeNewsContent(content: string, company: string) {
+  console.log('Starting Gemini analysis for:', company);
   if (!content.trim()) {
     console.log('No content provided for analysis');
     return {
