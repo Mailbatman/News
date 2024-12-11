@@ -4,6 +4,7 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 export async function analyzeNewsContent(content: string, company: string) {
   if (!content.trim()) {
+    console.log('No content provided for analysis');
     return {
       positivePoints: ["No content available for analysis"],
       negativePoints: [],
@@ -12,28 +13,52 @@ export async function analyzeNewsContent(content: string, company: string) {
       marketImpact: []
     };
   }
-  const prompt = `Analyze the following news article about ${company} and provide a structured analysis in JSON format. Include the following categories:
-  - positivePoints (array of positive aspects)
-  - negativePoints (array of negative aspects)
-  - neutralPoints (array of neutral observations)
-  - businessImpact (array of potential business impacts)
-  - marketImpact (array of potential market impacts)
-  
-  Here's the article:
-  ${content}
-  
-  Provide the response in valid JSON format only, without any additional text.`;
+
+  const prompt = `You are a business news analyst. Analyze the following news content about ${company} and provide a comprehensive analysis. Focus on extracting key insights and implications.
+
+Format your response as a JSON object with these arrays:
+{
+  "positivePoints": [list of positive aspects, developments, and achievements],
+  "negativePoints": [list of challenges, risks, and concerns],
+  "neutralPoints": [list of objective facts and developments],
+  "businessImpact": [list of potential effects on company operations and strategy],
+  "marketImpact": [list of potential effects on market position and stock performance]
+}
+
+Each point should be a clear, concise statement. Aim for 3-5 points per category when possible.
+
+News content to analyze:
+${content}
+
+Respond only with the JSON object, no additional text.`;
 
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-pro" });
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
-    return JSON.parse(text);
+    
+    try {
+      const parsedResponse = JSON.parse(text);
+      // Validate the response structure
+      const expectedKeys = ['positivePoints', 'negativePoints', 'neutralPoints', 'businessImpact', 'marketImpact'];
+      const hasAllKeys = expectedKeys.every(key => Array.isArray(parsedResponse[key]));
+      
+      if (!hasAllKeys) {
+        console.error('Invalid response structure:', parsedResponse);
+        throw new Error('Invalid response structure');
+      }
+      
+      return parsedResponse;
+    } catch (parseError) {
+      console.error('Error parsing Gemini response:', text);
+      console.error('Parse error:', parseError);
+      throw parseError;
+    }
   } catch (error) {
     console.error('Error in Gemini analysis:', error);
     return {
-      positivePoints: [],
+      positivePoints: ["Error analyzing content. Please try again."],
       negativePoints: [],
       neutralPoints: [],
       businessImpact: [],
