@@ -184,13 +184,13 @@ export default function Dashboard() {
                 </Button>
               </form>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-col gap-1">
                 {companies.map((company) => (
                   <Button
                     key={company.id}
                     variant="ghost"
                     className={`
-                      group h-auto inline-flex items-center gap-2 px-4 py-2 rounded-full
+                      group h-auto w-full justify-between items-center px-3 py-1.5
                       border transition-all duration-200 touch-manipulation
                       ${selectedCompany?.id === company.id 
                         ? 'bg-primary/10 border-primary text-primary' 
@@ -207,7 +207,7 @@ export default function Dashboard() {
                         e.stopPropagation();
                         removeCompany(company.id);
                       }}
-                      className="opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity text-sm hover:text-primary ml-1 p-1"
+                      className="opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity text-sm hover:text-primary p-1"
                       aria-label={`Remove ${company.name}`}
                     >
                       ×
@@ -215,7 +215,7 @@ export default function Dashboard() {
                   </Button>
                 ))}
                 {companies.length === 0 && (
-                  <div className="text-sm text-muted-foreground py-4">
+                  <div className="text-sm text-muted-foreground py-2">
                     No companies added yet
                   </div>
                 )}
