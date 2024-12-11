@@ -56,26 +56,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const createUser = async (user: User) => {
     try {
-      const { data, error } = await supabase
-        .from('User')
-        .select('id')
-        .eq('id', user.id)
-        .maybeSingle();
-      if (error && error.code !== 'PGRST116') {
-        throw error;
-      }
-      if (!data) {
-        const { error: insertError } = await supabase
-          .from('User')
-          .insert({
-            id: user.id,
-            email: user.email,
-          });
-        if (insertError) {
-          throw insertError;
+      const response = await fetch('/api/companies', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        // If we get a 401, it means the user doesn't exist in our database yet
+        // The API will automatically create the user
+        if (response.status === 401) {
+          return;
         }
+        throw new Error('Failed to verify user');
       }
     } catch (error) {
+      console.error('Error creating user:', error);
       toast({
         variant: "destructive",
         title: "Error",
