@@ -48,7 +48,11 @@ const Dashboard = () => {
     try {
       const response = await fetch('/api/companies');
       const data = await response.json();
-      setCompanies(data);
+      // Sort companies alphabetically by name
+      const sortedCompanies = data.sort((a: Company, b: Company) => 
+        a.name.localeCompare(b.name)
+      );
+      setCompanies(sortedCompanies);
     } catch (error) {
       console.error('Error fetching companies:', error);
       toast({
@@ -90,6 +94,33 @@ const Dashboard = () => {
     }
   };
 
+  const removeCompany = async (companyId: string) => {
+    try {
+      const response = await fetch(`/api/companies?id=${companyId}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        if (selectedCompany?.id === companyId) {
+          setSelectedCompany(null);
+          setNewsData(null);
+        }
+        await fetchCompanies();
+        toast({
+          title: "Success",
+          description: "Company removed successfully",
+        });
+      }
+    } catch (error) {
+      console.error('Error removing company:', error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to remove company",
+      });
+    }
+  };
+
   const fetchNews = async (company: Company) => {
     setLoading(true);
     setSelectedCompany(company);
@@ -114,8 +145,8 @@ const Dashboard = () => {
       <h1 className="text-3xl font-bold mb-8">Business News Dashboard</h1>
 
       <div className="space-y-6">
-        {/* Company Management Section */}
-        <div className="grid md:grid-cols-2 gap-6">
+        {/* Companies Management Section */}
+        <div className="space-y-6">
           {/* Add Company Card */}
           <Card>
             <CardHeader>
@@ -146,14 +177,22 @@ const Dashboard = () => {
               <ScrollArea className="h-[200px]">
                 <div className="space-y-2">
                   {companies.map((company) => (
-                    <Button
-                      key={company.id}
-                      variant={selectedCompany?.id === company.id ? "default" : "outline"}
-                      className="w-full justify-start"
-                      onClick={() => fetchNews(company)}
-                    >
-                      {company.name}
-                    </Button>
+                    <div key={company.id} className="flex items-center space-x-2">
+                      <Button
+                        variant={selectedCompany?.id === company.id ? "default" : "outline"}
+                        className="flex-1 justify-start"
+                        onClick={() => fetchNews(company)}
+                      >
+                        {company.name}
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => removeCompany(company.id)}
+                      >
+                        Remove
+                      </Button>
+                    </div>
                   ))}
                 </div>
               </ScrollArea>
