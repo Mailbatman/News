@@ -3,7 +3,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { NewsAnalysis } from "@/components/NewsAnalysis";
@@ -48,7 +47,6 @@ export default function Dashboard() {
     try {
       const response = await fetch('/api/companies');
       const data = await response.json();
-      // Sort companies alphabetically by name
       const sortedCompanies = data.sort((a: Company, b: Company) => 
         a.name.localeCompare(b.name)
       );
@@ -209,96 +207,95 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-        {/* Main Content Area */}
-        <div className="xl:col-span-3">
-          {selectedCompany ? (
-            <div className="space-y-6">
-              {loading ? (
-                <div className="grid place-items-center h-[60vh]">
-                  <div className="text-center space-y-4">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                    <p className="text-muted-foreground">Analyzing news for {selectedCompany.name}...</p>
+          {/* Main Content Area */}
+          <div className="xl:col-span-3">
+            {selectedCompany ? (
+              <div className="space-y-6">
+                {loading ? (
+                  <div className="grid place-items-center h-[60vh]">
+                    <div className="text-center space-y-4">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                      <p className="text-muted-foreground">Analyzing news for {selectedCompany.name}...</p>
+                    </div>
                   </div>
-                </div>
-              ) : newsData ? (
-                <>
-                  {/* AI Analysis */}
-                  <NewsAnalysis company={selectedCompany.name} analysis={newsData.analysis} />
-                  
-                  {/* News Articles */}
-                  <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                      <CardTitle>Recent News Articles</CardTitle>
-                      <div className="text-sm text-muted-foreground">
-                        {newsData.articles.length} articles found
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <ScrollArea className="h-[600px]">
-                        <div className="grid gap-4 pr-4">
-                          {newsData.articles.map((article, index) => (
-                            <Card key={index} className="overflow-hidden hover:shadow-md transition-shadow">
-                              <CardContent className="p-4">
-                                <div className="space-y-2">
-                                  <a 
-                                    href={article.url} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="block group"
-                                  >
-                                    <h4 className="font-semibold group-hover:text-primary transition-colors">
-                                      {article.title}
-                                    </h4>
-                                  </a>
-                                  <p className="text-muted-foreground text-sm">
-                                    {article.description}
-                                  </p>
-                                  <div className="flex items-center justify-between text-xs text-muted-foreground pt-2">
-                                    <time dateTime={article.publishedAt}>
-                                      {new Date(article.publishedAt).toLocaleDateString(undefined, {
-                                        year: 'numeric',
-                                        month: 'short',
-                                        day: 'numeric',
-                                        hour: '2-digit',
-                                        minute: '2-digit'
-                                      })}
-                                    </time>
+                ) : newsData ? (
+                  <>
+                    {/* AI Analysis */}
+                    <NewsAnalysis company={selectedCompany.name} analysis={newsData.analysis} />
+                    
+                    {/* News Articles */}
+                    <Card>
+                      <CardHeader className="flex flex-row items-center justify-between">
+                        <CardTitle>Recent News Articles</CardTitle>
+                        <div className="text-sm text-muted-foreground">
+                          {newsData.articles.length} articles found
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <ScrollArea className="h-[600px]">
+                          <div className="grid gap-4 pr-4">
+                            {newsData.articles.map((article, index) => (
+                              <Card key={index} className="overflow-hidden hover:shadow-md transition-shadow">
+                                <CardContent className="p-4">
+                                  <div className="space-y-2">
                                     <a 
                                       href={article.url} 
                                       target="_blank" 
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                                      className="block group"
                                     >
-                                      Read full article
-                                      <span className="text-xs">→</span>
+                                      <h4 className="font-semibold group-hover:text-primary transition-colors">
+                                        {article.title}
+                                      </h4>
                                     </a>
+                                    <p className="text-muted-foreground text-sm">
+                                      {article.description}
+                                    </p>
+                                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-2">
+                                      <time dateTime={article.publishedAt}>
+                                        {new Date(article.publishedAt).toLocaleDateString(undefined, {
+                                          year: 'numeric',
+                                          month: 'short',
+                                          day: 'numeric',
+                                          hour: '2-digit',
+                                          minute: '2-digit'
+                                        })}
+                                      </time>
+                                      <a 
+                                        href={article.url} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                                      >
+                                        Read full article
+                                        <span className="text-xs">→</span>
+                                      </a>
+                                    </div>
                                   </div>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
-                      </ScrollArea>
-                    </CardContent>
-                  </Card>
-                </>
-              ) : null}
-            </div>
-          ) : (
-            <div className="grid place-items-center h-[60vh]">
-              <div className="text-center space-y-4">
-                <div className="text-4xl">👈</div>
-                <div className="text-xl font-semibold">Select a Company</div>
-                <p className="text-muted-foreground max-w-sm">
-                  Choose a company from the list to view its news analysis and recent articles
-                </p>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                      </CardContent>
+                    </Card>
+                  </>
+                ) : null}
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="grid place-items-center h-[60vh]">
+                <div className="text-center space-y-4">
+                  <div className="text-4xl">👈</div>
+                  <div className="text-xl font-semibold">Select a Company</div>
+                  <p className="text-muted-foreground max-w-sm">
+                    Choose a company from the list to view its news analysis and recent articles
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
-};
-
-export default Dashboard;
+}
