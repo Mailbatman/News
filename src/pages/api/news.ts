@@ -9,7 +9,14 @@ export const config = {
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  console.log('News API request received:', {
+    method: req.method,
+    query: req.query,
+    timestamp: new Date().toISOString()
+  });
+
   if (req.method !== 'GET') {
+    console.error('Invalid method:', req.method);
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
