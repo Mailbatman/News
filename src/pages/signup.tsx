@@ -106,6 +106,22 @@ const SignUpPage = () => {
                   <p className="text-center text-sm text-muted-foreground">Enter your details</p>
                   <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-2">
+                      <Label htmlFor="name">Name</Label>
+                      <Input
+                        id="name"
+                        name="name"
+                        type="text"
+                        placeholder="Enter your name"
+                        value={formik.values.name}
+                        onChange={formik.handleChange}
+                        onBlur={formik.handleBlur}
+                      />
+                      {formik.touched.name && formik.errors.name && (
+                        <p className="text-destructive text-xs">{formik.errors.name}</p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
                       <Label htmlFor="email">Email</Label>
                       <Input
                         id="email"
@@ -148,6 +164,24 @@ const SignUpPage = () => {
                       </div>
                       {formik.touched.password && formik.errors.password && (
                         <p className="text-destructive text-xs">{formik.errors.password}</p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="confirmPassword">Confirm Password</Label>
+                      <div className="relative">
+                        <Input
+                          id="confirmPassword"
+                          name="confirmPassword"
+                          type={showPw ? 'text' : 'password'}
+                          placeholder="Confirm your password"
+                          value={formik.values.confirmPassword}
+                          onChange={formik.handleChange}
+                          onBlur={formik.handleBlur}
+                        />
+                      </div>
+                      {formik.touched.confirmPassword && formik.errors.confirmPassword && (
+                        <p className="text-destructive text-xs">{formik.errors.confirmPassword}</p>
                       )}
                     </div>
 
