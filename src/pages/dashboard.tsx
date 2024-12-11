@@ -207,7 +207,7 @@ export default function Dashboard() {
                         e.stopPropagation();
                         removeCompany(company.id);
                       }}
-                      className="opacity-0 group-hover:opacity-100 md:group-hover:opacity-0 md:group-hover:pointer-events-none active:opacity-100 focus:opacity-100 transition-opacity text-sm hover:text-primary ml-1"
+                      className="opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity text-sm hover:text-primary ml-1 p-1"
                       aria-label={`Remove ${company.name}`}
                     >
                       ×
