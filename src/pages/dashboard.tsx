@@ -31,7 +31,7 @@ interface NewsAnalysisData {
   };
 }
 
-const Dashboard = () => {
+export default function Dashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [companies, setCompanies] = useState<Company[]>([]);
