@@ -146,59 +146,45 @@ const Dashboard = () => {
 
       <div className="space-y-6">
         {/* Companies Management Section */}
-        <div className="space-y-6">
-          {/* Add Company Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Add Company</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={addCompany} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="company">Company Name</Label>
-                  <Input
-                    id="company"
-                    value={newCompany}
-                    onChange={(e) => setNewCompany(e.target.value)}
-                    placeholder="Enter company name"
-                  />
-                </div>
-                <Button type="submit" className="w-full">Add Company</Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Your Companies Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Your Companies</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[200px]">
-                <div className="space-y-2">
-                  {companies.map((company) => (
-                    <div key={company.id} className="flex items-center space-x-2">
-                      <Button
-                        variant={selectedCompany?.id === company.id ? "default" : "outline"}
-                        className="flex-1 justify-start"
-                        onClick={() => fetchNews(company)}
-                      >
-                        {company.name}
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => removeCompany(company.id)}
-                      >
-                        Remove
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </div>
+        <Card>
+          <CardContent className="pt-6">
+            <h2 className="text-2xl font-semibold mb-4">Manage Companies</h2>
+            <form onSubmit={addCompany} className="flex gap-4 mb-6">
+              <Input
+                value={newCompany}
+                onChange={(e) => setNewCompany(e.target.value)}
+                placeholder="Add company name..."
+                className="flex-1"
+              />
+              <Button type="submit" className="flex items-center gap-2">
+                <span className="text-xl">+</span> Add Company
+              </Button>
+            </form>
+            <div className="flex flex-wrap gap-2">
+              {companies.map((company) => (
+                <button
+                  key={company.id}
+                  onClick={() => fetchNews(company)}
+                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm 
+                    ${selectedCompany?.id === company.id 
+                      ? 'bg-primary text-primary-foreground' 
+                      : 'bg-secondary hover:bg-secondary/80'}`}
+                >
+                  {company.name}
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeCompany(company.id);
+                    }}
+                    className="ml-1 hover:bg-secondary-foreground/10 rounded-full p-1"
+                  >
+                    ×
+                  </span>
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* News Analysis Section */}
         {selectedCompany ? (
