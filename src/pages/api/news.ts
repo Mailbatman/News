@@ -42,7 +42,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Analyze all articles content with Gemini AI
     const articlesContent = data.articles
-      .map((article: any) => `${article.title}\n${article.description || ''}\n${article.content || ''}`)
+      .map((article: any) => article.content || '')
+      .filter(content => content) // Remove empty content
       .join('\n\n');
 
     const analysis = await analyzeNewsContent(articlesContent, company as string);
