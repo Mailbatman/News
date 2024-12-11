@@ -97,7 +97,7 @@ const Dashboard = () => {
     try {
       const response = await fetch(`/api/news?company=${encodeURIComponent(company.name)}`);
       const data = await response.json();
-      setNews(data);
+      setNewsData(data);
     } catch (error) {
       console.error('Error fetching news:', error);
       toast({
