@@ -51,7 +51,7 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   const sentimentSections = [
     { 
       title: "Positive Sentiment",
-      icon: "↗️",
+      icon: "→",
       points: safeAnalysis.positivePoints,
       bgColor: "bg-green-50 dark:bg-green-950/30",
       borderColor: "border-green-200 dark:border-green-900",
@@ -59,7 +59,7 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     },
     { 
       title: "Negative Sentiment",
-      icon: "↘️", 
+      icon: "→", 
       points: safeAnalysis.negativePoints,
       bgColor: "bg-red-50 dark:bg-red-950/30",
       borderColor: "border-red-200 dark:border-red-900",
@@ -78,7 +78,7 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   const impactSections = [
     { 
       title: "Business Impact",
-      icon: "🏢",
+      icon: "→",
       points: safeAnalysis.businessImpact,
       bgColor: "bg-blue-50 dark:bg-blue-950/30",
       borderColor: "border-blue-200 dark:border-blue-900",
@@ -86,7 +86,7 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     },
     { 
       title: "Market Impact",
-      icon: "📈",
+      icon: "→",
       points: safeAnalysis.marketImpact,
       bgColor: "bg-purple-50 dark:bg-purple-950/30",
       borderColor: "border-purple-200 dark:border-purple-900",
@@ -110,12 +110,9 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     textColor: string;
   }) => (
     <div className={`relative overflow-hidden rounded-xl border ${borderColor} ${bgColor} transition-all duration-200 hover:shadow-md`}>
-      <div className="absolute top-0 right-0 p-3 opacity-10 text-4xl">
-        {icon}
-      </div>
       <div className="p-4">
         <h3 className={`text-lg font-semibold mb-3 flex items-center gap-2 ${textColor}`}>
-          <span className="text-xl">{icon}</span>
+          <span className="text-xl animate-slide-right">{icon}</span>
           {title}
         </h3>
         <ul className="space-y-2">
@@ -123,7 +120,13 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
             points.map((point, pointIndex) => (
               <li key={pointIndex} className="text-sm flex gap-2 items-start">
                 <span className="mt-1">•</span>
-                <span>{point}</span>
+                {point.startsWith('http') ? (
+                  <a href={point} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 underline">
+                    {point}
+                  </a>
+                ) : (
+                  <span>{point}</span>
+                )}
               </li>
             ))
           ) : (
@@ -136,12 +139,12 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
 
   return (
     <div className="space-y-6">
-      {/* Sentiment Analysis */}
+      {/* Summarized News */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold">Sentiment Analysis</h2>
+          <h2 className="text-xl font-semibold">Summarised News</h2>
           <div className="text-sm text-muted-foreground">
-            Based on recent news coverage
+            Based on recent coverage
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -151,10 +154,10 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
         </div>
       </div>
 
-      {/* Impact Analysis */}
+      {/* Business and Market Impact */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold">Impact Analysis</h2>
+          <h2 className="text-xl font-semibold">Business and Market Impact</h2>
           <div className="text-sm text-muted-foreground">
             Potential effects on business and market
           </div>
