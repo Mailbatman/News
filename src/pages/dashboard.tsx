@@ -175,35 +175,46 @@ export default function Dashboard() {
                 </Button>
               </form>
 
-              <div className="space-y-2">
-                {companies.map((company) => (
-                  <button
-                    key={company.id}
-                    onClick={() => fetchNews(company)}
-                    className={`w-full group flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors
-                      ${selectedCompany?.id === company.id 
-                        ? 'bg-primary text-primary-foreground' 
-                        : 'hover:bg-secondary'}`}
-                  >
-                    <span className="truncate">{company.name}</span>
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeCompany(company.id);
-                      }}
-                      className={`opacity-0 group-hover:opacity-100 hover:bg-secondary-foreground/10 rounded-full p-1 transition-opacity
-                        ${selectedCompany?.id === company.id ? 'text-primary-foreground' : 'text-muted-foreground'}`}
+              <ScrollArea className="h-[400px] w-full pr-4">
+                <div className="space-y-2">
+                  {companies.map((company) => (
+                    <Card
+                      key={company.id}
+                      className={`group transition-colors border hover:border-primary cursor-pointer
+                        ${selectedCompany?.id === company.id ? 'bg-primary/5 border-primary' : ''}`}
                     >
-                      ×
-                    </span>
-                  </button>
-                ))}
-                {companies.length === 0 && (
-                  <div className="text-sm text-muted-foreground text-center py-4">
-                    No companies added yet
-                  </div>
-                )}
-              </div>
+                      <CardContent className="p-3 flex items-center justify-between">
+                        <button
+                          onClick={() => fetchNews(company)}
+                          className="flex-1 text-left"
+                        >
+                          <span className={`text-sm font-medium ${
+                            selectedCompany?.id === company.id ? 'text-primary' : ''
+                          }`}>
+                            {company.name}
+                          </span>
+                        </button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeCompany(company.id);
+                          }}
+                        >
+                          <span className="text-muted-foreground">×</span>
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  ))}
+                  {companies.length === 0 && (
+                    <div className="text-sm text-muted-foreground text-center py-4">
+                      No companies added yet
+                    </div>
+                  )}
+                </div>
+              </ScrollArea>
             </CardContent>
           </Card>
 
