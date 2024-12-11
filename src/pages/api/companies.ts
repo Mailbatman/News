@@ -64,6 +64,38 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
     }
 
+    if (req.method === 'DELETE') {
+      try {
+        const { id } = req.query;
+        if (!id || typeof id !== 'string') {
+          return res.status(400).json({ error: 'Company ID is required' });
+        }
+
+        // Verify the company belongs to the user
+        const company = await prisma.company.findFirst({
+          where: {
+            id: id,
+            userId: user.id,
+          },
+        });
+
+        if (!company) {
+          return res.status(404).json({ error: 'Company not found' });
+        }
+
+        await prisma.company.delete({
+          where: {
+            id: id,
+          },
+        });
+
+        return res.status(200).json({ message: 'Company deleted successfully' });
+      } catch (error) {
+        console.error('Error deleting company:', error);
+        return res.status(500).json({ error: 'Failed to delete company' });
+      }
+    }
+
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (error) {
     console.error('Server error:', error);
