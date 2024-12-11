@@ -141,50 +141,73 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">Business News Dashboard</h1>
+    <div className="min-h-screen bg-gray-50/50">
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-bold">Business News Dashboard</h1>
+          <div className="flex items-center gap-4">
+            {selectedCompany && (
+              <div className="text-sm text-muted-foreground">
+                Currently analyzing: <span className="font-medium text-foreground">{selectedCompany.name}</span>
+              </div>
+            )}
+          </div>
+        </div>
 
-      <div className="space-y-6">
-        {/* Companies Management Section */}
-        <Card>
-          <CardContent className="pt-6">
-            <h2 className="text-2xl font-semibold mb-4">Manage Companies</h2>
-            <form onSubmit={addCompany} className="flex gap-4 mb-6">
-              <Input
-                value={newCompany}
-                onChange={(e) => setNewCompany(e.target.value)}
-                placeholder="Add company name..."
-                className="flex-1"
-              />
-              <Button type="submit" className="flex items-center gap-2">
-                <span className="text-xl">+</span> Add Company
-              </Button>
-            </form>
-            <div className="flex flex-wrap gap-2">
-              {companies.map((company) => (
-                <button
-                  key={company.id}
-                  onClick={() => fetchNews(company)}
-                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm 
-                    ${selectedCompany?.id === company.id 
-                      ? 'bg-primary text-primary-foreground' 
-                      : 'bg-secondary hover:bg-secondary/80'}`}
-                >
-                  {company.name}
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeCompany(company.id);
-                    }}
-                    className="ml-1 hover:bg-secondary-foreground/10 rounded-full p-1"
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+          {/* Left Sidebar - Companies Management */}
+          <Card className="xl:col-span-1">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-semibold">Manage Companies</h2>
+                <div className="text-xs text-muted-foreground">
+                  {companies.length} {companies.length === 1 ? 'company' : 'companies'}
+                </div>
+              </div>
+              
+              <form onSubmit={addCompany} className="flex gap-2 mb-6">
+                <Input
+                  value={newCompany}
+                  onChange={(e) => setNewCompany(e.target.value)}
+                  placeholder="Add company name..."
+                  className="flex-1"
+                />
+                <Button type="submit" size="icon">
+                  <span className="text-xl">+</span>
+                </Button>
+              </form>
+
+              <div className="space-y-2">
+                {companies.map((company) => (
+                  <button
+                    key={company.id}
+                    onClick={() => fetchNews(company)}
+                    className={`w-full group flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors
+                      ${selectedCompany?.id === company.id 
+                        ? 'bg-primary text-primary-foreground' 
+                        : 'hover:bg-secondary'}`}
                   >
-                    ×
-                  </span>
-                </button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                    <span className="truncate">{company.name}</span>
+                    <span
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeCompany(company.id);
+                      }}
+                      className={`opacity-0 group-hover:opacity-100 hover:bg-secondary-foreground/10 rounded-full p-1 transition-opacity
+                        ${selectedCompany?.id === company.id ? 'text-primary-foreground' : 'text-muted-foreground'}`}
+                    >
+                      ×
+                    </span>
+                  </button>
+                ))}
+                {companies.length === 0 && (
+                  <div className="text-sm text-muted-foreground text-center py-4">
+                    No companies added yet
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
         {/* News Analysis Section */}
         {selectedCompany ? (
