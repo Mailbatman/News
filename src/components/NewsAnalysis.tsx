@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface AnalysisPoint {
   positivePoints: string[];
@@ -14,6 +15,34 @@ interface NewsAnalysisProps {
 }
 
 export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
+  // Debug logging
+  console.log('Analysis data received:', JSON.stringify(analysis, null, 2));
+
+  // Check if analysis is valid
+  const isValidAnalysis = analysis && 
+    Array.isArray(analysis.positivePoints) &&
+    Array.isArray(analysis.negativePoints) &&
+    Array.isArray(analysis.neutralPoints) &&
+    Array.isArray(analysis.businessImpact) &&
+    Array.isArray(analysis.marketImpact);
+
+  if (!isValidAnalysis) {
+    return (
+      <Card className="p-6">
+        <Alert variant="destructive">
+          <AlertDescription>
+            Unable to load analysis data. Please try again.
+            {analysis && typeof analysis === 'object' && (
+              <pre className="mt-2 text-xs bg-gray-100 p-2 rounded">
+                {JSON.stringify(analysis, null, 2)}
+              </pre>
+            )}
+          </AlertDescription>
+        </Alert>
+      </Card>
+    );
+  }
+
   const sections = [
     { 
       title: "Positive Points", 
@@ -58,12 +87,13 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
           >
             <h3 className="text-lg font-semibold mb-3">{section.title}</h3>
             <ul className="space-y-2">
-              {section.points.map((point, pointIndex) => (
-                <li key={pointIndex} className="text-sm">
-                  • {point}
-                </li>
-              ))}
-              {section.points.length === 0 && (
+              {section.points && section.points.length > 0 ? (
+                section.points.map((point, pointIndex) => (
+                  <li key={pointIndex} className="text-sm">
+                    • {point}
+                  </li>
+                ))
+              ) : (
                 <li className="text-gray-500 text-sm">No points available</li>
               )}
             </ul>
