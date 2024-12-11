@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Separator } from "@/components/ui/separator";
 
 interface AnalysisPoint {
   positivePoints: string[];
@@ -43,7 +44,8 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     );
   }
 
-  const sections = [
+  // Sentiment Analysis Section
+  const sentimentSections = [
     { 
       title: "Positive Points", 
       points: analysis.positivePoints,
@@ -62,6 +64,10 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
       bgColor: "bg-gray-50",
       borderColor: "border-gray-200"
     },
+  ];
+
+  // Impact Analysis Section
+  const impactSections = [
     { 
       title: "Business Impact", 
       points: analysis.businessImpact,
@@ -76,29 +82,52 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     },
   ];
 
+  const AnalysisSection = ({ title, points, bgColor, borderColor }: { 
+    title: string; 
+    points: string[]; 
+    bgColor: string; 
+    borderColor: string; 
+  }) => (
+    <div className={`p-4 rounded-lg border ${bgColor} ${borderColor}`}>
+      <h3 className="text-lg font-semibold mb-3">{title}</h3>
+      <ul className="space-y-2">
+        {points && points.length > 0 ? (
+          points.map((point, pointIndex) => (
+            <li key={pointIndex} className="text-sm">
+              • {point}
+            </li>
+          ))
+        ) : (
+          <li className="text-gray-500 text-sm">No points available</li>
+        )}
+      </ul>
+    </div>
+  );
+
   return (
     <Card className="p-6">
-      <h2 className="text-2xl font-bold mb-6">AI Analysis for {company}</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {sections.map((section, index) => (
-          <div 
-            key={index} 
-            className={`p-4 rounded-lg border ${section.bgColor} ${section.borderColor}`}
-          >
-            <h3 className="text-lg font-semibold mb-3">{section.title}</h3>
-            <ul className="space-y-2">
-              {section.points && section.points.length > 0 ? (
-                section.points.map((point, pointIndex) => (
-                  <li key={pointIndex} className="text-sm">
-                    • {point}
-                  </li>
-                ))
-              ) : (
-                <li className="text-gray-500 text-sm">No points available</li>
-              )}
-            </ul>
-          </div>
-        ))}
+      <h2 className="text-2xl font-bold mb-4">AI Analysis for {company}</h2>
+      
+      {/* Sentiment Analysis */}
+      <div className="mb-6">
+        <h3 className="text-xl font-semibold mb-4">Sentiment Analysis</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {sentimentSections.map((section, index) => (
+            <AnalysisSection key={index} {...section} />
+          ))}
+        </div>
+      </div>
+
+      <Separator className="my-6" />
+
+      {/* Impact Analysis */}
+      <div>
+        <h3 className="text-xl font-semibold mb-4">Impact Analysis</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {impactSections.map((section, index) => (
+            <AnalysisSection key={index} {...section} />
+          ))}
+        </div>
       </div>
     </Card>
   );
