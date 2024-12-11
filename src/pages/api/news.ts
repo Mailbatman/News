@@ -43,7 +43,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const newsApiUrl = `https://newsapi.org/v2/everything?q=${encodeURIComponent(company as string)}&language=en&sortBy=publishedAt&pageSize=10&apiKey=${process.env.NEXT_PUBLIC_GOOGLE_NEWS_API_KEY}`;
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const fromDate = sevenDaysAgo.toISOString().split('T')[0];
+    
+    const newsApiUrl = `https://newsapi.org/v2/everything?q=${encodeURIComponent(company as string)}&language=en&from=${fromDate}&sortBy=publishedAt&pageSize=20&apiKey=${process.env.NEXT_PUBLIC_GOOGLE_NEWS_API_KEY}`;
     
     const response = await fetch(newsApiUrl);
     const data = await response.json();
