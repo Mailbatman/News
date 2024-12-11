@@ -19,7 +19,17 @@ interface NewsArticle {
   description: string;
   url: string;
   publishedAt: string;
-  sentiment: 'positive' | 'negative' | 'neutral';
+}
+
+interface NewsAnalysisData {
+  articles: NewsArticle[];
+  analysis: {
+    positivePoints: string[];
+    negativePoints: string[];
+    neutralPoints: string[];
+    businessImpact: string[];
+    marketImpact: string[];
+  };
 }
 
 const Dashboard = () => {
