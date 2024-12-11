@@ -14,6 +14,15 @@ interface NewsAnalysisProps {
   analysis: AnalysisPoint;
 }
 
+interface AnalysisSectionProps {
+  title: string;
+  icon: string;
+  points: string[];
+  bgColor: string;
+  borderColor: string;
+  textColor: string;
+}
+
 export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   // Debug logging
   console.log('Analysis data received:', JSON.stringify(analysis, null, 2));
