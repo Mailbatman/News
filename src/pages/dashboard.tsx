@@ -191,21 +191,24 @@ export default function Dashboard() {
                     variant="ghost"
                     className={`
                       group h-auto inline-flex items-center gap-2 px-4 py-2 rounded-full
-                      border transition-all duration-200
+                      border transition-all duration-200 touch-manipulation
                       ${selectedCompany?.id === company.id 
                         ? 'bg-primary/10 border-primary text-primary' 
-                        : 'hover:border-primary/50 hover:bg-primary/5'
+                        : 'hover:border-primary/50 hover:bg-primary/5 active:bg-primary/10'
                       }
                     `}
                     onClick={() => fetchNews(company)}
+                    onTouchStart={() => {}}
                   >
                     <span className="text-sm font-medium">{company.name}</span>
                     <button
                       onClick={(e) => {
+                        e.preventDefault();
                         e.stopPropagation();
                         removeCompany(company.id);
                       }}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity text-sm hover:text-primary"
+                      className="opacity-0 group-hover:opacity-100 md:group-hover:opacity-0 md:group-hover:pointer-events-none active:opacity-100 focus:opacity-100 transition-opacity text-sm hover:text-primary ml-1"
+                      aria-label={`Remove ${company.name}`}
                     >
                       ×
                     </button>
