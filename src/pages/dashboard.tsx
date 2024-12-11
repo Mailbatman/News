@@ -156,65 +156,60 @@ export default function Dashboard() {
           {/* Left Sidebar - Companies Management */}
           <Card className="xl:col-span-1">
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold">Manage Companies</h2>
-                <div className="text-xs text-muted-foreground">
-                  {companies.length} {companies.length === 1 ? 'company' : 'companies'}
-                </div>
-              </div>
+              <h2 className="text-2xl font-semibold mb-6">Manage Companies</h2>
               
-              <form onSubmit={addCompany} className="flex gap-2 mb-6">
+              <form onSubmit={addCompany} className="flex gap-2 mb-8">
                 <Input
                   value={newCompany}
                   onChange={(e) => setNewCompany(e.target.value)}
                   placeholder="Add company name..."
-                  className="flex-1"
+                  className="flex-1 h-12 text-base"
                 />
-                <Button type="submit" size="icon">
-                  <span className="text-xl">+</span>
+                <Button 
+                  type="submit" 
+                  className="h-12 px-6 text-base font-medium"
+                >
+                  <span className="mr-2">+</span>
+                  Add Company
                 </Button>
               </form>
 
-              <ScrollArea className="h-[400px] w-full pr-4">
-                <div className="space-y-2">
-                  {companies.map((company) => (
-                    <Card
-                      key={company.id}
-                      className={`group transition-colors border hover:border-primary cursor-pointer
-                        ${selectedCompany?.id === company.id ? 'bg-primary/5 border-primary' : ''}`}
+              <div className="flex flex-wrap gap-2">
+                {companies.map((company) => (
+                  <div
+                    key={company.id}
+                    className={`
+                      group inline-flex items-center gap-2 px-4 py-2 rounded-full
+                      border transition-all duration-200
+                      ${selectedCompany?.id === company.id 
+                        ? 'bg-primary/10 border-primary text-primary' 
+                        : 'hover:border-primary/50 hover:bg-primary/5'
+                      }
+                    `}
+                  >
+                    <button
+                      onClick={() => fetchNews(company)}
+                      className="text-sm font-medium"
                     >
-                      <CardContent className="p-3 flex items-center justify-between">
-                        <button
-                          onClick={() => fetchNews(company)}
-                          className="flex-1 text-left"
-                        >
-                          <span className={`text-sm font-medium ${
-                            selectedCompany?.id === company.id ? 'text-primary' : ''
-                          }`}>
-                            {company.name}
-                          </span>
-                        </button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeCompany(company.id);
-                          }}
-                        >
-                          <span className="text-muted-foreground">×</span>
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ))}
-                  {companies.length === 0 && (
-                    <div className="text-sm text-muted-foreground text-center py-4">
-                      No companies added yet
-                    </div>
-                  )}
-                </div>
-              </ScrollArea>
+                      {company.name}
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeCompany(company.id);
+                      }}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-sm hover:text-primary"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                {companies.length === 0 && (
+                  <div className="text-sm text-muted-foreground py-4">
+                    No companies added yet
+                  </div>
+                )}
+              </div>
             </CardContent>
           </Card>
 
