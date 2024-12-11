@@ -40,11 +40,15 @@ const SignUpPage = () => {
   }
 
   const validationSchema = Yup.object().shape({
+    name: Yup.string().required("Name is required"),
     email: Yup.string().required("Email is required").email("Email is invalid"),
     password: Yup.string()
       .required("Password is required")
       .min(4, "Must be at least 4 characters")
       .max(40, "Must not exceed 40 characters"),
+    confirmPassword: Yup.string()
+      .required("Please confirm your password")
+      .oneOf([Yup.ref('password')], "Passwords must match"),
   });
 
   const formik = useFormik({
