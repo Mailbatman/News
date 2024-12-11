@@ -162,9 +162,9 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
-          {/* Left Sidebar - Companies Management */}
-          <Card className="xl:col-span-4">
+        <div className="space-y-6">
+          {/* Companies Management */}
+          <Card>
             <CardContent className="pt-6">
               <h2 className="text-2xl font-semibold mb-6">Manage Companies</h2>
               
@@ -224,7 +224,7 @@ export default function Dashboard() {
           </Card>
 
           {/* Main Content Area */}
-          <div className="xl:col-span-3">
+          <div>
             {selectedCompany ? (
               <div className="space-y-6">
                 {loading ? (
