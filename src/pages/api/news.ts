@@ -63,6 +63,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     console.log('Analyzing content length:', articlesContent.length);
     const analysis = await analyzeNewsContent(articlesContent, company as string);
+    
+    // Log the analysis for debugging
+    console.log('Analysis for ' + company + ':', JSON.stringify(analysis, null, 2));
 
     // Return both the articles and the analysis
     return res.status(200).json({
