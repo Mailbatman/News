@@ -1,6 +1,5 @@
 import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Separator } from "@/components/ui/separator";
 
 interface AnalysisPoint {
   positivePoints: string[];
@@ -116,30 +115,26 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   );
 
   return (
-    <Card className="p-6">
-      <h2 className="text-2xl font-bold mb-4">AI Analysis for {company}</h2>
-      
-      {/* Sentiment Analysis */}
-      <div className="mb-6">
+    <div className="space-y-6">
+      {/* Sentiment Analysis Card */}
+      <Card className="p-6">
         <h3 className="text-xl font-semibold mb-4">Sentiment Analysis</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {sentimentSections.map((section, index) => (
             <AnalysisSection key={index} {...section} />
           ))}
         </div>
-      </div>
+      </Card>
 
-      <Separator className="my-6" />
-
-      {/* Impact Analysis */}
-      <div>
+      {/* Impact Analysis Card */}
+      <Card className="p-6">
         <h3 className="text-xl font-semibold mb-4">Impact Analysis</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {impactSections.map((section, index) => (
             <AnalysisSection key={index} {...section} />
           ))}
         </div>
-      </div>
-    </Card>
+      </Card>
+    </div>
   );
 }
