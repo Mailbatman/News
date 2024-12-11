@@ -3,45 +3,70 @@ import prisma from '@/lib/prisma';
 import { createClient } from '@/util/supabase/api';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const supabase = createClient(req, res);
-  const { data: { user } } = await supabase.auth.getUser();
+  try {
+    const supabase = createClient(req, res);
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-  if (!user) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
-
-  if (req.method === 'GET') {
-    try {
-      const companies = await prisma.company.findMany({
-        where: {
-          userId: user.id,
-        },
-        orderBy: {
-          createdAt: 'desc',
-        },
-      });
-      return res.status(200).json(companies);
-    } catch (error) {
-      console.error('Error fetching companies:', error);
-      return res.status(500).json({ error: 'Failed to fetch companies' });
+    if (authError || !user) {
+      return res.status(401).json({ error: 'Unauthorized' });
     }
-  }
 
-  if (req.method === 'POST') {
-    try {
-      const { name } = req.body;
-      const company = await prisma.company.create({
+    // Check if user exists in our database
+    const dbUser = await prisma.user.findUnique({
+      where: { id: user.id },
+    });
+
+    if (!dbUser) {
+      // Create user if they don't exist
+      await prisma.user.create({
         data: {
-          name,
-          userId: user.id,
+          id: user.id,
+          email: user.email || '',
+          name: user.user_metadata?.name || 'Anonymous',
         },
       });
-      return res.status(201).json(company);
-    } catch (error) {
-      console.error('Error creating company:', error);
-      return res.status(500).json({ error: 'Failed to create company' });
     }
-  }
 
-  return res.status(405).json({ error: 'Method not allowed' });
+    if (req.method === 'GET') {
+      try {
+        const companies = await prisma.company.findMany({
+          where: {
+            userId: user.id,
+          },
+          orderBy: {
+            createdAt: 'desc',
+          },
+        });
+        return res.status(200).json(companies);
+      } catch (error) {
+        console.error('Error fetching companies:', error);
+        return res.status(500).json({ error: 'Failed to fetch companies' });
+      }
+    }
+
+    if (req.method === 'POST') {
+      try {
+        const { name } = req.body;
+        if (!name) {
+          return res.status(400).json({ error: 'Company name is required' });
+        }
+        
+        const company = await prisma.company.create({
+          data: {
+            name,
+            userId: user.id,
+          },
+        });
+        return res.status(201).json(company);
+      } catch (error) {
+        console.error('Error creating company:', error);
+        return res.status(500).json({ error: 'Failed to create company' });
+      }
+    }
+
+    return res.status(405).json({ error: 'Method not allowed' });
+  } catch (error) {
+    console.error('Server error:', error);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
 }
