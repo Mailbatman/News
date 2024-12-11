@@ -38,7 +38,7 @@ const Dashboard = () => {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [newCompany, setNewCompany] = useState('');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
-  const [news, setNews] = useState<NewsArticle[]>([]);
+  const [newsData, setNewsData] = useState<NewsAnalysisData | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
