@@ -4,10 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/use-toast";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { NewsAnalysis } from "@/components/NewsAnalysis";
 
 interface Company {
   id: string;
@@ -110,17 +109,6 @@ const Dashboard = () => {
     }
   };
 
-  const getSentimentColor = (sentiment: string) => {
-    switch (sentiment) {
-      case 'positive':
-        return 'bg-green-500';
-      case 'negative':
-        return 'bg-red-500';
-      default:
-        return 'bg-yellow-500';
-    }
-  };
-
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-8">Business News Dashboard</h1>
@@ -152,18 +140,20 @@ const Dashboard = () => {
               <CardTitle>Your Companies</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2">
-                {companies.map((company) => (
-                  <Button
-                    key={company.id}
-                    variant={selectedCompany?.id === company.id ? "default" : "outline"}
-                    className="w-full justify-start"
-                    onClick={() => fetchNews(company)}
-                  >
-                    {company.name}
-                  </Button>
-                ))}
-              </div>
+              <ScrollArea className="h-[400px]">
+                <div className="space-y-2">
+                  {companies.map((company) => (
+                    <Button
+                      key={company.id}
+                      variant={selectedCompany?.id === company.id ? "default" : "outline"}
+                      className="w-full justify-start"
+                      onClick={() => fetchNews(company)}
+                    >
+                      {company.name}
+                    </Button>
+                  ))}
+                </div>
+              </ScrollArea>
             </CardContent>
           </Card>
         </div>
@@ -177,65 +167,35 @@ const Dashboard = () => {
               <CardContent>
                 {loading ? (
                   <p>Loading news...</p>
-                ) : (
-                  <Tabs defaultValue="all">
-                    <TabsList>
-                      <TabsTrigger value="all">All News</TabsTrigger>
-                      <TabsTrigger value="positive">Positive</TabsTrigger>
-                      <TabsTrigger value="neutral">Neutral</TabsTrigger>
-                      <TabsTrigger value="negative">Negative</TabsTrigger>
-                    </TabsList>
-
-                    <TabsContent value="all" className="space-y-4">
-                      {news
-                        .sort((a, b) => {
-                          const sentimentOrder = { positive: 0, negative: 1, neutral: 2 };
-                          return sentimentOrder[a.sentiment] - sentimentOrder[b.sentiment];
-                        })
-                        .map((article, index) => (
-                        <div key={index} className="p-4 border rounded-lg">
-                          <div className="flex justify-between items-start mb-2">
-                            <h3 className="font-semibold">{article.title}</h3>
-                            <Badge variant="outline" className={getSentimentColor(article.sentiment)}>
-                              {article.sentiment}
-                            </Badge>
-                          </div>
-                          <p className="text-muted-foreground mb-2">{article.description}</p>
-                          <div className="flex justify-between items-center text-sm text-muted-foreground">
-                            <a href={article.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                              Read more
-                            </a>
-                            <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </TabsContent>
-
-                    {['positive', 'neutral', 'negative'].map((sentiment) => (
-                      <TabsContent key={sentiment} value={sentiment} className="space-y-4">
-                        {news
-                          .filter((article) => article.sentiment === sentiment)
-                          .map((article, index) => (
-                            <div key={index} className="p-4 border rounded-lg">
-                              <div className="flex justify-between items-start mb-2">
-                                <h3 className="font-semibold">{article.title}</h3>
-                                <Badge variant="outline" className={getSentimentColor(article.sentiment)}>
-                                  {article.sentiment}
-                                </Badge>
-                              </div>
-                              <p className="text-muted-foreground mb-2">{article.description}</p>
-                              <div className="flex justify-between items-center text-sm text-muted-foreground">
-                                <a href={article.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                                  Read more
-                                </a>
-                                <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
-                              </div>
-                            </div>
+                ) : newsData ? (
+                  <div className="space-y-8">
+                    <NewsAnalysis company={selectedCompany.name} analysis={newsData.analysis} />
+                    
+                    <div>
+                      <h3 className="text-xl font-semibold mb-4">Recent News Articles</h3>
+                      <ScrollArea className="h-[600px]">
+                        <div className="space-y-4 pr-4">
+                          {newsData.articles.map((article, index) => (
+                            <Card key={index}>
+                              <CardContent className="pt-6">
+                                <div className="space-y-2">
+                                  <h4 className="font-semibold">{article.title}</h4>
+                                  <p className="text-muted-foreground">{article.description}</p>
+                                  <div className="flex justify-between items-center text-sm text-muted-foreground">
+                                    <a href={article.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                                      Read more
+                                    </a>
+                                    <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
                           ))}
-                      </TabsContent>
-                    ))}
-                  </Tabs>
-                )}
+                        </div>
+                      </ScrollArea>
+                    </div>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           ) : (
