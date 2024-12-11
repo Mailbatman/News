@@ -108,6 +108,16 @@ export default function Dashboard() {
           title: "Success",
           description: "Company removed successfully",
         });
+      } else if (response.status === 404) {
+        // Handle 404 gracefully
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Company not found. The list will be refreshed.",
+        });
+        await fetchCompanies();
+      } else {
+        throw new Error('Failed to remove company');
       }
     } catch (error) {
       console.error('Error removing company:', error);
