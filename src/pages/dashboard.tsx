@@ -164,7 +164,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
           {/* Left Sidebar - Companies Management */}
-          <Card className="xl:col-span-1">
+          <Card className="xl:col-span-4">
             <CardContent className="pt-6">
               <h2 className="text-2xl font-semibold mb-6">Manage Companies</h2>
               
@@ -184,13 +184,13 @@ export default function Dashboard() {
                 </Button>
               </form>
 
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap gap-2">
                 {companies.map((company) => (
                   <Button
                     key={company.id}
                     variant="ghost"
                     className={`
-                      group h-auto w-full justify-between items-center px-3 py-1.5
+                      group h-auto justify-between items-center px-3 py-1.5
                       border transition-all duration-200 touch-manipulation
                       ${selectedCompany?.id === company.id 
                         ? 'bg-primary/10 border-primary text-primary' 
@@ -207,7 +207,7 @@ export default function Dashboard() {
                         e.stopPropagation();
                         removeCompany(company.id);
                       }}
-                      className="opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity text-sm hover:text-primary p-1"
+                      className="ml-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity text-sm hover:text-primary"
                       aria-label={`Remove ${company.name}`}
                     >
                       ×
