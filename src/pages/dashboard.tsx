@@ -176,23 +176,20 @@ export default function Dashboard() {
 
               <div className="flex flex-wrap gap-2">
                 {companies.map((company) => (
-                  <div
+                  <Button
                     key={company.id}
+                    variant="ghost"
                     className={`
-                      group inline-flex items-center gap-2 px-4 py-2 rounded-full
+                      group h-auto inline-flex items-center gap-2 px-4 py-2 rounded-full
                       border transition-all duration-200
                       ${selectedCompany?.id === company.id 
                         ? 'bg-primary/10 border-primary text-primary' 
                         : 'hover:border-primary/50 hover:bg-primary/5'
                       }
                     `}
+                    onClick={() => fetchNews(company)}
                   >
-                    <button
-                      onClick={() => fetchNews(company)}
-                      className="text-sm font-medium"
-                    >
-                      {company.name}
-                    </button>
+                    <span className="text-sm font-medium">{company.name}</span>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -202,7 +199,7 @@ export default function Dashboard() {
                     >
                       ×
                     </button>
-                  </div>
+                  </Button>
                 ))}
                 {companies.length === 0 && (
                   <div className="text-sm text-muted-foreground py-4">
