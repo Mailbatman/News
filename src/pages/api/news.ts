@@ -37,11 +37,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const data = await response.json();
 
     if (data.status === 'error') {
+      console.error('NewsAPI Error:', data);
       throw new Error(data.message);
     }
 
     if (!data.articles || data.articles.length === 0) {
-      return res.status(404).json({ error: 'No news articles found' });
+      return res.status(404).json({ 
+        error: 'No news articles found',
+        articles: [],
+        analysis: {
+          positivePoints: ["No news articles found for analysis"],
+          negativePoints: [],
+          neutralPoints: [],
+          businessImpact: [],
+          marketImpact: []
+        }
+      });
     }
 
     // Prepare content for analysis
@@ -58,7 +69,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .join('\n\n');
 
     if (!articlesContent) {
-      return res.status(404).json({ error: 'No valid content found for analysis' });
+      return res.status(404).json({ 
+        error: 'No valid content found for analysis',
+        articles: [],
+        analysis: {
+          positivePoints: ["No valid content found for analysis"],
+          negativePoints: [],
+          neutralPoints: [],
+          businessImpact: [],
+          marketImpact: []
+        }
+      });
     }
 
     console.log('Analyzing content length:', articlesContent.length);
@@ -66,6 +87,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     // Log the analysis for debugging
     console.log('Analysis for ' + company + ':', JSON.stringify(analysis, null, 2));
+
+    if (!analysis || typeof analysis !== 'object') {
+      throw new Error('Invalid analysis response');
+    }
 
     // Return both the articles and the analysis
     return res.status(200).json({
@@ -79,6 +104,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
   } catch (error) {
     console.error('Error fetching news:', error);
-    return res.status(500).json({ error: 'Failed to fetch news' });
+    return res.status(500).json({ 
+      error: 'Failed to fetch news',
+      articles: [],
+      analysis: {
+        positivePoints: ["Error occurred while analyzing news"],
+        negativePoints: [],
+        neutralPoints: [],
+        businessImpact: [],
+        marketImpact: []
+      }
+    });
   }
 }
