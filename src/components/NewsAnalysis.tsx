@@ -19,25 +19,36 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   // Debug logging
   console.log('Analysis data received:', JSON.stringify(analysis, null, 2));
 
-  // Check if analysis is valid
-  const isValidAnalysis = analysis && 
-    Array.isArray(analysis.positivePoints) &&
-    Array.isArray(analysis.negativePoints) &&
-    Array.isArray(analysis.neutralPoints) &&
-    Array.isArray(analysis.businessImpact) &&
-    Array.isArray(analysis.marketImpact);
-
-  if (!isValidAnalysis) {
+  // Check if analysis is undefined or null
+  if (!analysis) {
     return (
       <Card className="p-6">
         <Alert variant="destructive">
           <AlertDescription>
-            Unable to load analysis data. Please try again.
-            {analysis && typeof analysis === 'object' && (
-              <pre className="mt-2 text-xs bg-gray-100 p-2 rounded">
-                {JSON.stringify(analysis, null, 2)}
-              </pre>
-            )}
+            No analysis data available. Please try again.
+          </AlertDescription>
+        </Alert>
+      </Card>
+    );
+  }
+
+  // Ensure all required arrays exist with fallbacks
+  const safeAnalysis = {
+    positivePoints: Array.isArray(analysis.positivePoints) ? analysis.positivePoints : [],
+    negativePoints: Array.isArray(analysis.negativePoints) ? analysis.negativePoints : [],
+    neutralPoints: Array.isArray(analysis.neutralPoints) ? analysis.neutralPoints : [],
+    businessImpact: Array.isArray(analysis.businessImpact) ? analysis.businessImpact : [],
+    marketImpact: Array.isArray(analysis.marketImpact) ? analysis.marketImpact : [],
+  };
+
+  // Check if all arrays are empty
+  const hasNoContent = Object.values(safeAnalysis).every(arr => arr.length === 0);
+  if (hasNoContent) {
+    return (
+      <Card className="p-6">
+        <Alert>
+          <AlertDescription>
+            No analysis points available. This might be due to insufficient news content or an analysis error.
           </AlertDescription>
         </Alert>
       </Card>
@@ -48,19 +59,19 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   const sentimentSections = [
     { 
       title: "Positive Points", 
-      points: analysis.positivePoints,
+      points: safeAnalysis.positivePoints,
       bgColor: "bg-green-50",
       borderColor: "border-green-200"
     },
     { 
       title: "Negative Points", 
-      points: analysis.negativePoints,
+      points: safeAnalysis.negativePoints,
       bgColor: "bg-red-50",
       borderColor: "border-red-200"
     },
     { 
       title: "Neutral Points", 
-      points: analysis.neutralPoints,
+      points: safeAnalysis.neutralPoints,
       bgColor: "bg-gray-50",
       borderColor: "border-gray-200"
     },
@@ -70,13 +81,13 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   const impactSections = [
     { 
       title: "Business Impact", 
-      points: analysis.businessImpact,
+      points: safeAnalysis.businessImpact,
       bgColor: "bg-blue-50",
       borderColor: "border-blue-200"
     },
     { 
       title: "Market Impact", 
-      points: analysis.marketImpact,
+      points: safeAnalysis.marketImpact,
       bgColor: "bg-purple-50",
       borderColor: "border-purple-200"
     },
