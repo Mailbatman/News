@@ -1,28 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@/util/supabase/api';
-import { GoogleGenerativeAI } from "@google/generative-ai";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-
-async function analyzeSentiment(text: string): Promise<'positive' | 'negative' | 'neutral'> {
-  const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-  
-  const prompt = `Analyze the sentiment of the following news article. Respond with exactly one word: 'positive', 'negative', or 'neutral'.\n\nArticle: ${text}`;
-  
-  try {
-    const result = await model.generateContent(prompt);
-    const response = result.response;
-    const sentiment = response.text().toLowerCase().trim();
-    
-    if (sentiment === 'positive' || sentiment === 'negative' || sentiment === 'neutral') {
-      return sentiment as 'positive' | 'negative' | 'neutral';
-    }
-    return 'neutral';
-  } catch (error) {
-    console.error('Error analyzing sentiment:', error);
-    return 'neutral';
-  }
-}
+import { analyzeNewsContent } from '@/util/gemini';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
@@ -56,21 +34,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       throw new Error(data.message);
     }
 
-    // Analyze sentiment for each article
-    const articlesWithSentiment = await Promise.all(
-      data.articles.map(async (article: any) => {
-        const sentiment = await analyzeSentiment(article.title + ' ' + (article.description || ''));
-        return {
-          title: article.title,
-          description: article.description,
-          url: article.url,
-          publishedAt: article.publishedAt,
-          sentiment,
-        };
-      })
-    );
+    // Analyze all articles content with Gemini AI
+    const articlesContent = data.articles
+      .map((article: any) => `${article.title}\n${article.description || ''}\n${article.content || ''}`)
+      .join('\n\n');
 
-    return res.status(200).json(articlesWithSentiment);
+    const analysis = await analyzeNewsContent(articlesContent, company as string);
+
+    // Return both the articles and the analysis
+    return res.status(200).json({
+      articles: data.articles.map((article: any) => ({
+        title: article.title,
+        description: article.description,
+        url: article.url,
+        publishedAt: article.publishedAt,
+      })),
+      analysis
+    });
   } catch (error) {
     console.error('Error fetching news:', error);
     return res.status(500).json({ error: 'Failed to fetch news' });
