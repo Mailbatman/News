@@ -53,8 +53,10 @@ const SignUpPage = () => {
 
   const formik = useFormik({
     initialValues: {
+      name: '',
       email: '',
       password: '',
+      confirmPassword: '',
     },
     validationSchema,
     onSubmit: handleSignUp,
