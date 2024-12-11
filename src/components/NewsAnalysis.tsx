@@ -14,20 +14,7 @@ interface NewsAnalysisProps {
   analysis: AnalysisPoint;
 }
 
-interface AnalysisSectionProps {
-  title: string;
-  icon: string;
-  points: string[];
-  bgColor: string;
-  borderColor: string;
-  textColor: string;
-}
-
 export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
-  // Debug logging
-  console.log('Analysis data received:', JSON.stringify(analysis, null, 2));
-
-  // Check if analysis is undefined or null
   if (!analysis) {
     return (
       <Card className="p-6">
@@ -40,7 +27,6 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     );
   }
 
-  // Ensure all required arrays exist with fallbacks
   const safeAnalysis = {
     positivePoints: Array.isArray(analysis.positivePoints) ? analysis.positivePoints : [],
     negativePoints: Array.isArray(analysis.negativePoints) ? analysis.negativePoints : [],
@@ -49,7 +35,6 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     marketImpact: Array.isArray(analysis.marketImpact) ? analysis.marketImpact : [],
   };
 
-  // Check if all arrays are empty
   const hasNoContent = Object.values(safeAnalysis).every(arr => arr.length === 0);
   if (hasNoContent) {
     return (
@@ -63,87 +48,123 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     );
   }
 
-  // Sentiment Analysis Section
   const sentimentSections = [
     { 
-      title: "Positive Points", 
+      title: "Positive Sentiment",
+      icon: "↗️",
       points: safeAnalysis.positivePoints,
-      bgColor: "bg-green-50",
-      borderColor: "border-green-200"
+      bgColor: "bg-green-50 dark:bg-green-950/30",
+      borderColor: "border-green-200 dark:border-green-900",
+      textColor: "text-green-700 dark:text-green-300"
     },
     { 
-      title: "Negative Points", 
+      title: "Negative Sentiment",
+      icon: "↘️", 
       points: safeAnalysis.negativePoints,
-      bgColor: "bg-red-50",
-      borderColor: "border-red-200"
+      bgColor: "bg-red-50 dark:bg-red-950/30",
+      borderColor: "border-red-200 dark:border-red-900",
+      textColor: "text-red-700 dark:text-red-300"
     },
     { 
-      title: "Neutral Points", 
+      title: "Neutral Observations",
+      icon: "→",
       points: safeAnalysis.neutralPoints,
-      bgColor: "bg-gray-50",
-      borderColor: "border-gray-200"
+      bgColor: "bg-gray-50 dark:bg-gray-900/30",
+      borderColor: "border-gray-200 dark:border-gray-800",
+      textColor: "text-gray-700 dark:text-gray-300"
     },
   ];
 
-  // Impact Analysis Section
   const impactSections = [
     { 
-      title: "Business Impact", 
+      title: "Business Impact",
+      icon: "🏢",
       points: safeAnalysis.businessImpact,
-      bgColor: "bg-blue-50",
-      borderColor: "border-blue-200"
+      bgColor: "bg-blue-50 dark:bg-blue-950/30",
+      borderColor: "border-blue-200 dark:border-blue-900",
+      textColor: "text-blue-700 dark:text-blue-300"
     },
     { 
-      title: "Market Impact", 
+      title: "Market Impact",
+      icon: "📈",
       points: safeAnalysis.marketImpact,
-      bgColor: "bg-purple-50",
-      borderColor: "border-purple-200"
+      bgColor: "bg-purple-50 dark:bg-purple-950/30",
+      borderColor: "border-purple-200 dark:border-purple-900",
+      textColor: "text-purple-700 dark:text-purple-300"
     },
   ];
 
-  const AnalysisSection = ({ title, points, bgColor, borderColor }: { 
-    title: string; 
+  const AnalysisSection = ({ 
+    title, 
+    icon,
+    points, 
+    bgColor, 
+    borderColor,
+    textColor
+  }: { 
+    title: string;
+    icon: string;
     points: string[]; 
     bgColor: string; 
-    borderColor: string; 
+    borderColor: string;
+    textColor: string;
   }) => (
-    <div className={`p-4 rounded-lg border ${bgColor} ${borderColor}`}>
-      <h3 className="text-lg font-semibold mb-3">{title}</h3>
-      <ul className="space-y-2">
-        {points && points.length > 0 ? (
-          points.map((point, pointIndex) => (
-            <li key={pointIndex} className="text-sm">
-              • {point}
-            </li>
-          ))
-        ) : (
-          <li className="text-gray-500 text-sm">No points available</li>
-        )}
-      </ul>
+    <div className={`relative overflow-hidden rounded-xl border ${borderColor} ${bgColor} transition-all duration-200 hover:shadow-md`}>
+      <div className="absolute top-0 right-0 p-3 opacity-10 text-4xl">
+        {icon}
+      </div>
+      <div className="p-4">
+        <h3 className={`text-lg font-semibold mb-3 flex items-center gap-2 ${textColor}`}>
+          <span className="text-xl">{icon}</span>
+          {title}
+        </h3>
+        <ul className="space-y-2">
+          {points && points.length > 0 ? (
+            points.map((point, pointIndex) => (
+              <li key={pointIndex} className="text-sm flex gap-2 items-start">
+                <span className="mt-1">•</span>
+                <span>{point}</span>
+              </li>
+            ))
+          ) : (
+            <li className="text-muted-foreground text-sm">No points available</li>
+          )}
+        </ul>
+      </div>
     </div>
   );
 
   return (
     <div className="space-y-6">
-      {/* Sentiment Analysis Card */}
-      <Card className="p-6">
-        <h3 className="text-xl font-semibold mb-4">Sentiment Analysis</h3>
+      {/* Sentiment Analysis */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-semibold">Sentiment Analysis</h2>
+          <div className="text-sm text-muted-foreground">
+            Based on recent news coverage
+          </div>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {sentimentSections.map((section, index) => (
             <AnalysisSection key={index} {...section} />
           ))}
         </div>
-      </Card>
+      </div>
 
-      {/* Impact Analysis Card */}
-      <Card className="p-6">
-        <h3 className="text-xl font-semibold mb-4">Impact Analysis</h3>
+      {/* Impact Analysis */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-semibold">Impact Analysis</h2>
+          <div className="text-sm text-muted-foreground">
+            Potential effects on business and market
+          </div>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {impactSections.map((section, index) => (
             <AnalysisSection key={index} {...section} />
           ))}
         </div>
-      </Card>
+      </div>
     </div>
   );
 }
