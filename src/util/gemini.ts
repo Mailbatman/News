@@ -31,7 +31,7 @@ Each point should be a clear, concise statement. Aim for 3-5 points per category
 News content to analyze:
 ${content}
 
-Respond only with the JSON object, no additional text.`;
+Important: Ensure your response is a valid JSON object. Do not include any additional text or formatting.`;
 
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-pro" });
@@ -39,22 +39,51 @@ Respond only with the JSON object, no additional text.`;
     const response = await result.response;
     const text = response.text();
     
+    console.log('Raw Gemini response:', text);
+
+    // Try to extract JSON if the response contains additional text
+    let jsonText = text;
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      jsonText = jsonMatch[0];
+    }
+
     try {
-      const parsedResponse = JSON.parse(text);
-      // Validate the response structure
-      const expectedKeys = ['positivePoints', 'negativePoints', 'neutralPoints', 'businessImpact', 'marketImpact'];
-      const hasAllKeys = expectedKeys.every(key => Array.isArray(parsedResponse[key]));
+      const parsedResponse = JSON.parse(jsonText);
       
-      if (!hasAllKeys) {
-        console.error('Invalid response structure:', parsedResponse);
-        throw new Error('Invalid response structure');
-      }
-      
-      return parsedResponse;
+      // Validate and ensure all required arrays exist
+      const defaultStructure = {
+        positivePoints: [],
+        negativePoints: [],
+        neutralPoints: [],
+        businessImpact: [],
+        marketImpact: []
+      };
+
+      const validatedResponse = {
+        ...defaultStructure,
+        ...parsedResponse
+      };
+
+      // Ensure all fields are arrays
+      Object.keys(validatedResponse).forEach(key => {
+        if (!Array.isArray(validatedResponse[key])) {
+          validatedResponse[key] = [validatedResponse[key]].filter(Boolean);
+        }
+      });
+
+      console.log('Validated response:', validatedResponse);
+      return validatedResponse;
     } catch (parseError) {
       console.error('Error parsing Gemini response:', text);
       console.error('Parse error:', parseError);
-      throw parseError;
+      return {
+        positivePoints: ["Error parsing analysis results"],
+        negativePoints: [],
+        neutralPoints: [],
+        businessImpact: [],
+        marketImpact: []
+      };
     }
   } catch (error) {
     console.error('Error in Gemini analysis:', error);
