@@ -177,7 +177,12 @@ const Dashboard = () => {
                     </TabsList>
 
                     <TabsContent value="all" className="space-y-4">
-                      {news.map((article, index) => (
+                      {news
+                        .sort((a, b) => {
+                          const sentimentOrder = { positive: 0, negative: 1, neutral: 2 };
+                          return sentimentOrder[a.sentiment] - sentimentOrder[b.sentiment];
+                        })
+                        .map((article, index) => (
                         <div key={index} className="p-4 border rounded-lg">
                           <div className="flex justify-between items-start mb-2">
                             <h3 className="font-semibold">{article.title}</h3>
