@@ -1,6 +1,7 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
 import { MaterialButton } from "@/components/ui/material-button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface AnalysisPoint {
   positivePoints: string[];
@@ -13,10 +14,11 @@ interface AnalysisPoint {
 interface NewsAnalysisProps {
   company: string;
   analysis: AnalysisPoint;
+  isLoading?: boolean;
 }
 
-export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
-  if (!analysis) {
+export function NewsAnalysis({ company, analysis, isLoading = false }: NewsAnalysisProps) {
+  if (!analysis && !isLoading) {
     return (
       <MaterialCard elevation="medium" className="p-6">
         <Alert>
@@ -29,14 +31,14 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   }
 
   const safeAnalysis = {
-    positivePoints: Array.isArray(analysis.positivePoints) ? analysis.positivePoints : [],
-    negativePoints: Array.isArray(analysis.negativePoints) ? analysis.negativePoints : [],
-    neutralPoints: Array.isArray(analysis.neutralPoints) ? analysis.neutralPoints : [],
-    businessImpact: Array.isArray(analysis.businessImpact) ? analysis.businessImpact : [],
-    marketImpact: Array.isArray(analysis.marketImpact) ? analysis.marketImpact : [],
+    positivePoints: Array.isArray(analysis?.positivePoints) ? analysis.positivePoints : [],
+    negativePoints: Array.isArray(analysis?.negativePoints) ? analysis.negativePoints : [],
+    neutralPoints: Array.isArray(analysis?.neutralPoints) ? analysis.neutralPoints : [],
+    businessImpact: Array.isArray(analysis?.businessImpact) ? analysis.businessImpact : [],
+    marketImpact: Array.isArray(analysis?.marketImpact) ? analysis.marketImpact : [],
   };
 
-  const hasNoContent = Object.values(safeAnalysis).every(arr => arr.length === 0);
+  const hasNoContent = !isLoading && Object.values(safeAnalysis).every(arr => arr.length === 0);
   if (hasNoContent) {
     return (
       <MaterialCard elevation="medium" className="p-6">
@@ -110,9 +112,15 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
           {title}
         </h3>
         <ul className="space-y-2">
-          {points && points.length > 0 ? (
+          {isLoading ? (
+            <>
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-[90%]" />
+              <Skeleton className="h-4 w-[80%]" />
+            </>
+          ) : points && points.length > 0 ? (
             points.map((point, pointIndex) => (
-              <li key={pointIndex} className="text-sm flex gap-2 items-start">
+              <li key={pointIndex} className="text-sm flex gap-2 items-start animate-fade-in">
                 <span className="mt-1">•</span>
                 {point.startsWith('http') ? (
                   <div className="flex items-center gap-2">
@@ -157,7 +165,6 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">Business and Market Impact</h2>
-
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {impactSections.map((section, index) => (
