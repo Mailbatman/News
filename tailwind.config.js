@@ -57,6 +57,10 @@ module.exports = {
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
+        "ripple": {
+          "0%": { transform: "scale(0)", opacity: "0.8" },
+          "100%": { transform: "scale(4)", opacity: "0" },
+        },
         "accordion-down": {
           from: { height: 0 },
           to: { height: "var(--radix-accordion-content-height)" },
