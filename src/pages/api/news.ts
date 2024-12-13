@@ -92,39 +92,57 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    console.log('Analyzing content length:', articlesContent.length);
-    const analysis = await analyzeNewsContent(articlesContent, company as string);
-    
-    // Log the analysis for debugging
-    console.log('Analysis for ' + company + ':', JSON.stringify(analysis, null, 2));
+    // Set up streaming response
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
 
-    if (!analysis || typeof analysis !== 'object') {
-      throw new Error('Invalid analysis response');
-    }
-
-    // Return both the articles and the analysis
-    return res.status(200).json({
-      articles: data.articles.map((article: any) => ({
+    // Send articles first
+    res.write(`data: ${JSON.stringify({
+      type: 'articles',
+      data: data.articles.map((article: any) => ({
         title: article.title,
         description: article.description,
         url: article.url,
         publishedAt: article.publishedAt,
         source: article.source?.name || new URL(article.url).hostname.replace('www.', ''),
-      })),
-      analysis
-    });
+      }))
+    })}\n\n`);
+
+    // Start analysis with streaming
+    console.log('Starting streaming analysis for:', company);
+    const analysisGenerator = analyzeNewsContent(articlesContent, company as string);
+    
+    for await (const analysisUpdate of analysisGenerator) {
+      res.write(`data: ${JSON.stringify({
+        type: 'analysis',
+        data: analysisUpdate
+      })}\n\n`);
+    }
+
+    res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+    res.end();
+
   } catch (error) {
     console.error('Error fetching news:', error);
-    return res.status(500).json({ 
-      error: 'Failed to fetch news',
-      articles: [],
-      analysis: {
-        positivePoints: ["Error occurred while analyzing news"],
-        negativePoints: [],
-        neutralPoints: [],
-        businessImpact: [],
-        marketImpact: []
-      }
-    });
+    if (!res.headersSent) {
+      return res.status(500).json({ 
+        error: 'Failed to fetch news',
+        articles: [],
+        analysis: {
+          positivePoints: ["Error occurred while analyzing news"],
+          negativePoints: [],
+          neutralPoints: [],
+          businessImpact: [],
+          marketImpact: []
+        }
+      });
+    } else {
+      res.write(`data: ${JSON.stringify({
+        type: 'error',
+        error: 'Failed to complete analysis'
+      })}\n\n`);
+      res.end();
+    }
   }
 }
