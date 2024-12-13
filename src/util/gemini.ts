@@ -2,17 +2,18 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
-export async function analyzeNewsContent(content: string, company: string) {
+export async function* analyzeNewsContent(content: string, company: string) {
   console.log('Starting Gemini analysis for:', company);
   if (!content.trim()) {
     console.log('No content provided for analysis');
-    return {
+    yield {
       positivePoints: ["No content available for analysis"],
       negativePoints: [],
       neutralPoints: [],
       businessImpact: [],
       marketImpact: []
     };
+    return;
   }
 
   const prompt = `You are a business news analyst. Analyze the following news content about ${company} and provide a comprehensive analysis. Focus on extracting key insights and implications.
@@ -72,12 +73,31 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
         }
       });
 
-      console.log('Validated response:', validatedResponse);
-      return validatedResponse;
+      // Yield each section separately to simulate streaming
+      const sections = [
+        { positivePoints: validatedResponse.positivePoints },
+        { negativePoints: validatedResponse.negativePoints },
+        { neutralPoints: validatedResponse.neutralPoints },
+        { businessImpact: validatedResponse.businessImpact },
+        { marketImpact: validatedResponse.marketImpact }
+      ];
+
+      for (const section of sections) {
+        yield {
+          ...defaultStructure,
+          ...section
+        };
+        // Add a small delay to simulate streaming
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
+      // Finally yield the complete response
+      yield validatedResponse;
+
     } catch (parseError) {
       console.error('Error parsing Gemini response:', text);
       console.error('Parse error:', parseError);
-      return {
+      yield {
         positivePoints: ["Error parsing analysis results"],
         negativePoints: [],
         neutralPoints: [],
@@ -87,7 +107,7 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
     }
   } catch (error) {
     console.error('Error in Gemini analysis:', error);
-    return {
+    yield {
       positivePoints: ["Error analyzing content. Please try again."],
       negativePoints: [],
       neutralPoints: [],
