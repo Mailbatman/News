@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { NewsAnalysis } from "@/components/NewsAnalysis";
+import { MaterialCard } from '@/components/ui/material-card';
+import { MaterialButton } from '@/components/ui/material-button';
 
 interface Company {
   id: string;
@@ -109,7 +109,6 @@ export default function Dashboard() {
           description: "Company removed successfully",
         });
       } else if (response.status === 404) {
-        // Handle 404 gracefully
         toast({
           variant: "destructive",
           title: "Error",
@@ -149,7 +148,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold">Business News Dashboard</h1>
@@ -164,8 +163,8 @@ export default function Dashboard() {
 
         <div className="space-y-6">
           {/* Companies Management */}
-          <Card>
-            <CardContent className="pt-6">
+          <MaterialCard elevation="medium">
+            <div className="p-6">
               <h2 className="text-2xl font-semibold mb-6">Manage Companies</h2>
               
               <form onSubmit={addCompany} className="flex gap-2 mb-8">
@@ -173,32 +172,25 @@ export default function Dashboard() {
                   value={newCompany}
                   onChange={(e) => setNewCompany(e.target.value)}
                   placeholder="Add company name..."
-                  className="flex-1 h-12 text-base"
+                  className="flex-1 h-12 text-base transition-shadow duration-200 hover:shadow-sm focus:shadow-md"
                 />
-                <Button 
-                  type="submit" 
-                  className="h-12 px-6 text-base font-medium"
+                <MaterialButton 
+                  type="submit"
+                  size="large"
                 >
                   <span className="mr-2">+</span>
                   Add Company
-                </Button>
+                </MaterialButton>
               </form>
 
               <div className="flex flex-wrap gap-2">
                 {companies.map((company) => (
-                  <Button
+                  <MaterialButton
                     key={company.id}
-                    variant="ghost"
-                    className={`
-                      group h-auto justify-between items-center px-3 py-1.5
-                      border transition-all duration-200 touch-manipulation
-                      ${selectedCompany?.id === company.id 
-                        ? 'bg-primary/10 border-primary text-primary' 
-                        : 'hover:border-primary/50 hover:bg-primary/5 active:bg-primary/10'
-                      }
-                    `}
+                    variant={selectedCompany?.id === company.id ? "filled" : "outlined"}
+                    color={selectedCompany?.id === company.id ? "primary" : "secondary"}
                     onClick={() => fetchNews(company)}
-                    onTouchStart={() => {}}
+                    className="group h-auto"
                   >
                     <span className="text-sm font-medium">{company.name}</span>
                     <button
@@ -207,12 +199,12 @@ export default function Dashboard() {
                         e.stopPropagation();
                         removeCompany(company.id);
                       }}
-                      className="ml-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity text-sm hover:text-primary"
+                      className="ml-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity text-sm"
                       aria-label={`Remove ${company.name}`}
                     >
                       ×
                     </button>
-                  </Button>
+                  </MaterialButton>
                 ))}
                 {companies.length === 0 && (
                   <div className="text-sm text-muted-foreground py-2">
@@ -220,8 +212,8 @@ export default function Dashboard() {
                   </div>
                 )}
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </MaterialCard>
 
           {/* Main Content Area */}
           <div>
@@ -240,19 +232,19 @@ export default function Dashboard() {
                     <NewsAnalysis company={selectedCompany.name} analysis={newsData.analysis} />
                     
                     {/* News Articles */}
-                    <Card>
-                      <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle>Recent News Articles</CardTitle>
-                        <div className="text-sm text-muted-foreground">
-                          {newsData.articles.length} articles found
+                    <MaterialCard elevation="medium">
+                      <div className="p-6">
+                        <div className="flex flex-row items-center justify-between mb-6">
+                          <h3 className="text-2xl font-semibold">Recent News Articles</h3>
+                          <div className="text-sm text-muted-foreground">
+                            {newsData.articles.length} articles found
+                          </div>
                         </div>
-                      </CardHeader>
-                      <CardContent>
                         <ScrollArea className="h-[600px]">
                           <div className="grid gap-4 pr-4">
                             {newsData.articles.map((article, index) => (
-                              <Card key={index} className="overflow-hidden hover:shadow-md transition-shadow">
-                                <CardContent className="p-4">
+                              <MaterialCard key={index} elevation="low" className="overflow-hidden">
+                                <div className="p-4">
                                   <div className="space-y-2">
                                     <a 
                                       href={article.url} 
@@ -277,24 +269,23 @@ export default function Dashboard() {
                                           minute: '2-digit'
                                         })}
                                       </time>
-                                      <a 
-                                        href={article.url} 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 hover:text-primary transition-colors"
+                                      <MaterialButton
+                                        variant="text"
+                                        size="small"
+                                        onClick={() => window.open(article.url, '_blank')}
                                       >
                                         Read full article
-                                        <span className="text-xs">→</span>
-                                      </a>
+                                        <span className="ml-1">→</span>
+                                      </MaterialButton>
                                     </div>
                                   </div>
-                                </CardContent>
-                              </Card>
+                                </div>
+                              </MaterialCard>
                             ))}
                           </div>
                         </ScrollArea>
-                      </CardContent>
-                    </Card>
+                      </div>
+                    </MaterialCard>
                   </>
                 ) : null}
               </div>
