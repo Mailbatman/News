@@ -3,8 +3,8 @@ import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/ge
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 const MAX_RETRIES = 3;
-const TIMEOUT_MS = 30000; // 30 seconds timeout
-const RETRY_DELAY_MS = 1000; // 1 second delay between retries
+const TIMEOUT_MS = 60000; // 60 seconds timeout
+const RETRY_DELAY_MS = 2000; // 2 seconds delay between retries
 
 export async function* analyzeNewsContent(content: string, company: string) {
   console.log('Starting Gemini analysis for:', company);
