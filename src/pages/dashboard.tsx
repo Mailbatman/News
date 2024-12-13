@@ -131,19 +131,70 @@ export default function Dashboard() {
   const fetchNews = async (company: Company) => {
     setLoading(true);
     setSelectedCompany(company);
+    setNewsData(null);
+
     try {
-      const response = await fetch(`/api/news?company=${encodeURIComponent(company.name)}`);
-      const data = await response.json();
-      setNewsData(data);
+      const eventSource = new EventSource(`/api/news?company=${encodeURIComponent(company.name)}`);
+      let currentAnalysis = {
+        positivePoints: [],
+        negativePoints: [],
+        neutralPoints: [],
+        businessImpact: [],
+        marketImpact: []
+      };
+      let articles = [];
+
+      eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        
+        if (data.type === 'articles') {
+          articles = data.data;
+          setNewsData(prev => ({
+            ...prev,
+            articles: data.data
+          }));
+        } else if (data.type === 'analysis') {
+          currentAnalysis = {
+            ...currentAnalysis,
+            ...data.data
+          };
+          setNewsData(prev => ({
+            ...prev,
+            articles,
+            analysis: currentAnalysis
+          }));
+        } else if (data.type === 'done') {
+          eventSource.close();
+          setLoading(false);
+        } else if (data.type === 'error') {
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: data.error || "An error occurred during analysis",
+          });
+          eventSource.close();
+          setLoading(false);
+        }
+      };
+
+      eventSource.onerror = (error) => {
+        console.error('EventSource error:', error);
+        eventSource.close();
+        setLoading(false);
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to fetch news updates",
+        });
+      };
     } catch (error) {
-      console.error('Error fetching news:', error);
+      console.error('Error setting up news stream:', error);
+      setLoading(false);
       toast({
         variant: "destructive",
         title: "Error",
         description: "Failed to fetch news",
       });
-    } finally {
-      setLoading(false);
     }
   };
 
