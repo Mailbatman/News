@@ -94,12 +94,14 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     title, 
     icon,
     points,
-    color
+    color,
+    bgColor
   }: { 
     title: string;
     icon: string;
     points: string[];
     color: "primary" | "secondary" | "error";
+    bgColor: string;
   }) => (
     <MaterialCard elevation="low" className="overflow-hidden">
       <div className="p-4">
