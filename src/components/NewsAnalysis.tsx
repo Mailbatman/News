@@ -18,7 +18,7 @@ interface NewsAnalysisProps {
 }
 
 export function NewsAnalysis({ company, analysis, isLoading = false }: NewsAnalysisProps) {
-  if (!analysis && !isLoading) {
+  if ((!analysis || Object.keys(analysis).length === 0) && !isLoading) {
     return (
       <MaterialCard elevation="medium" className="p-6">
         <Alert>
