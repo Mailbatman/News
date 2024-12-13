@@ -157,9 +157,7 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">Business and Market Impact</h2>
-            <div className="text-sm text-muted-foreground">
-              Potential effects on business and market
-            </div>
+
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {impactSections.map((section, index) => (
