@@ -103,7 +103,7 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
     color: "primary" | "secondary" | "error";
     bgColor: string;
   }) => (
-    <MaterialCard elevation="low" className="overflow-hidden">
+    <MaterialCard elevation="low" className={`overflow-hidden ${bgColor}`}>
       <div className="p-4">
         <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
           <span className="text-xl animate-slide-right">{icon}</span>
