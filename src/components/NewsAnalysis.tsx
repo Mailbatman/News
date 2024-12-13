@@ -54,19 +54,22 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
       title: "Positive Sentiment",
       icon: "↗",
       points: safeAnalysis.positivePoints,
-      color: "primary"
+      color: "primary",
+      bgColor: "bg-green-50"
     },
     { 
       title: "Negative Sentiment",
       icon: "↘", 
       points: safeAnalysis.negativePoints,
-      color: "error"
+      color: "error",
+      bgColor: "bg-red-50"
     },
     { 
       title: "Neutral Observations",
       icon: "→",
       points: safeAnalysis.neutralPoints,
-      color: "secondary"
+      color: "secondary",
+      bgColor: "bg-gray-50"
     },
   ];
 
@@ -75,13 +78,15 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
       title: "Business Impact",
       icon: "⚡",
       points: safeAnalysis.businessImpact,
-      color: "primary"
+      color: "primary",
+      bgColor: "bg-blue-50"
     },
     { 
       title: "Market Impact",
       icon: "📊",
       points: safeAnalysis.marketImpact,
-      color: "secondary"
+      color: "secondary",
+      bgColor: "bg-purple-50"
     },
   ];
 
