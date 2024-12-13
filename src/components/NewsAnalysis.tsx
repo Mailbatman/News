@@ -115,14 +115,16 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
               <li key={pointIndex} className="text-sm flex gap-2 items-start">
                 <span className="mt-1">•</span>
                 {point.startsWith('http') ? (
-                  <MaterialButton
-                    variant="text"
-                    color={color}
-                    size="small"
-                    onClick={() => window.open(point, '_blank')}
-                  >
-                    {point}
-                  </MaterialButton>
+                  <div className="flex items-center gap-2">
+                    <MaterialButton
+                      variant="text"
+                      color={color}
+                      size="small"
+                      onClick={() => window.open(point, '_blank')}
+                    >
+                      {new URL(point).hostname.replace('www.', '')}
+                    </MaterialButton>
+                  </div>
                 ) : (
                   <span>{point}</span>
                 )}
