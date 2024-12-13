@@ -46,8 +46,10 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
         model: "gemini-pro",
         generationConfig: {
           temperature: 0.3, // Lower temperature for more focused and consistent responses
-          topP: 0.8,
-          topK: 40,
+          topP: 0.95, // Increased for better coverage of high-probability tokens
+          topK: 20, // Reduced for more focused business-relevant responses
+          candidateCount: 2, // Generate multiple candidates for better quality control
+          maxOutputTokens: 1024, // Ensure comprehensive analysis without being too verbose
         },
         safetySettings: [
           {
