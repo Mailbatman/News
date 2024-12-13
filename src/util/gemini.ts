@@ -45,11 +45,11 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
       const model = genAI.getGenerativeModel({ 
         model: "gemini-pro",
         generationConfig: {
-          temperature: 0.3, // Lower temperature for more focused and consistent responses
-          topP: 0.95, // Increased for better coverage of high-probability tokens
-          topK: 20, // Reduced for more focused business-relevant responses
-          candidateCount: 2, // Generate multiple candidates for better quality control
-          maxOutputTokens: 1024, // Ensure comprehensive analysis without being too verbose
+          temperature: 0.7, // More balanced temperature for creativity and accuracy
+          topP: 0.8, // Slightly reduced for more focused responses
+          topK: 40, // Increased for more diverse responses
+          candidateCount: 1, // Reduced to single candidate for faster processing
+          maxOutputTokens: 2048, // Increased token limit for more detailed analysis
         },
         safetySettings: [
           {
