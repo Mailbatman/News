@@ -40,12 +40,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     const newsApiUrl = `https://newsapi.org/v2/everything?q=${encodeURIComponent(company as string)}&language=en&from=${fromDate}&sortBy=publishedAt&pageSize=10&apiKey=${process.env.GOOGLE_NEWS_API_KEY}`;
     
+    console.log('Fetching news from URL:', newsApiUrl.replace(process.env.GOOGLE_NEWS_API_KEY!, '[REDACTED]'));
     const response = await fetch(newsApiUrl);
     const data = await response.json();
+    
+    console.log('News API Response:', {
+      status: data.status,
+      totalResults: data.totalResults,
+      errorMessage: data.message,
+    });
 
     if (data.status === 'error') {
       console.error('NewsAPI Error:', data);
-      throw new Error(data.message);
+      throw new Error(data.message || 'News API returned an error');
     }
 
     if (!data.articles || data.articles.length === 0) {
