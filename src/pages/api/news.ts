@@ -66,16 +66,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     if (!data.articles || data.articles.length === 0) {
-      return res.status(404).json({ 
-        error: 'No news articles found',
+      return res.status(200).json({ 
         articles: [],
-        analysis: {
-          positivePoints: ["No news articles found for analysis"],
-          negativePoints: [],
-          neutralPoints: [],
-          businessImpact: [],
-          marketImpact: []
-        }
+        analysis: null
       });
     }
 
@@ -93,16 +86,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .join('\n\n');
 
     if (!articlesContent) {
-      return res.status(404).json({ 
-        error: 'No valid content found for analysis',
+      return res.status(200).json({ 
         articles: [],
-        analysis: {
-          positivePoints: ["No valid content found for analysis"],
-          negativePoints: [],
-          neutralPoints: [],
-          businessImpact: [],
-          marketImpact: []
-        }
+        analysis: null
       });
     }
 
