@@ -123,6 +123,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         description: article.description,
         url: article.url,
         publishedAt: article.publishedAt,
+        source: article.source?.name || new URL(article.url).hostname.replace('www.', ''),
       })),
       analysis
     });
