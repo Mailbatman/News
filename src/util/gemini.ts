@@ -1,6 +1,10 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+
+const MAX_RETRIES = 3;
+const TIMEOUT_MS = 30000; // 30 seconds timeout
+const RETRY_DELAY_MS = 1000; // 1 second delay between retries
 
 export async function* analyzeNewsContent(content: string, company: string) {
   console.log('Starting Gemini analysis for:', company);
@@ -34,85 +38,128 @@ ${content}
 
 Important: Ensure your response is a valid JSON object. Do not include any additional text or formatting.`;
 
-  try {
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
-    
-    console.log('Raw Gemini response:', text);
+  let retryCount = 0;
 
-    // Try to extract JSON if the response contains additional text
-    let jsonText = text;
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      jsonText = jsonMatch[0];
-    }
-
+  while (retryCount < MAX_RETRIES) {
     try {
-      const parsedResponse = JSON.parse(jsonText);
-      
-      // Validate and ensure all required arrays exist
-      const defaultStructure = {
-        positivePoints: [],
-        negativePoints: [],
-        neutralPoints: [],
-        businessImpact: [],
-        marketImpact: []
-      };
-
-      const validatedResponse = {
-        ...defaultStructure,
-        ...parsedResponse
-      };
-
-      // Ensure all fields are arrays
-      Object.keys(validatedResponse).forEach(key => {
-        if (!Array.isArray(validatedResponse[key])) {
-          validatedResponse[key] = [validatedResponse[key]].filter(Boolean);
-        }
+      const model = genAI.getGenerativeModel({ 
+        model: "gemini-pro",
+        generationConfig: {
+          temperature: 0.3, // Lower temperature for more focused and consistent responses
+          topP: 0.8,
+          topK: 40,
+        },
+        safetySettings: [
+          {
+            category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+            threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+            threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+            threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+            threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+          },
+        ],
       });
 
-      // Yield each section separately to simulate streaming
-      const sections = [
-        { positivePoints: validatedResponse.positivePoints },
-        { negativePoints: validatedResponse.negativePoints },
-        { neutralPoints: validatedResponse.neutralPoints },
-        { businessImpact: validatedResponse.businessImpact },
-        { marketImpact: validatedResponse.marketImpact }
-      ];
+      // Create a promise that rejects after timeout
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Request timeout')), TIMEOUT_MS);
+      });
 
-      for (const section of sections) {
-        yield {
-          ...defaultStructure,
-          ...section
-        };
-        // Add a small delay to simulate streaming
-        await new Promise(resolve => setTimeout(resolve, 500));
+      const result = await Promise.race([
+        model.generateContent(prompt),
+        timeoutPromise
+      ]);
+
+      const response = await (result as any).response;
+      const text = response.text();
+      
+      console.log('Raw Gemini response:', text);
+
+      // Try to extract JSON if the response contains additional text
+      let jsonText = text;
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        jsonText = jsonMatch[0];
       }
 
-      // Finally yield the complete response
-      yield validatedResponse;
+      try {
+        const parsedResponse = JSON.parse(jsonText);
+        
+        // Validate and ensure all required arrays exist
+        const defaultStructure = {
+          positivePoints: [],
+          negativePoints: [],
+          neutralPoints: [],
+          businessImpact: [],
+          marketImpact: []
+        };
 
-    } catch (parseError) {
-      console.error('Error parsing Gemini response:', text);
-      console.error('Parse error:', parseError);
-      yield {
-        positivePoints: ["Error parsing analysis results"],
-        negativePoints: [],
-        neutralPoints: [],
-        businessImpact: [],
-        marketImpact: []
-      };
+        const validatedResponse = {
+          ...defaultStructure,
+          ...parsedResponse
+        };
+
+        // Ensure all fields are arrays
+        Object.keys(validatedResponse).forEach(key => {
+          if (!Array.isArray(validatedResponse[key])) {
+            validatedResponse[key] = [validatedResponse[key]].filter(Boolean);
+          }
+        });
+
+        // Yield each section separately to simulate streaming
+        const sections = [
+          { positivePoints: validatedResponse.positivePoints },
+          { negativePoints: validatedResponse.negativePoints },
+          { neutralPoints: validatedResponse.neutralPoints },
+          { businessImpact: validatedResponse.businessImpact },
+          { marketImpact: validatedResponse.marketImpact }
+        ];
+
+        for (const section of sections) {
+          yield {
+            ...defaultStructure,
+            ...section
+          };
+          // Add a small delay to simulate streaming
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+
+        // Finally yield the complete response
+        yield validatedResponse;
+        return; // Success, exit the retry loop
+
+      } catch (parseError) {
+        console.error('Error parsing Gemini response:', text);
+        console.error('Parse error:', parseError);
+        throw new Error('Failed to parse Gemini response');
+      }
+    } catch (error) {
+      console.error(`Attempt ${retryCount + 1} failed:`, error);
+      retryCount++;
+
+      if (retryCount === MAX_RETRIES) {
+        console.error('All retry attempts failed');
+        yield {
+          positivePoints: ["Analysis failed after multiple attempts. Please try again later."],
+          negativePoints: [],
+          neutralPoints: [],
+          businessImpact: [],
+          marketImpact: []
+        };
+        return;
+      }
+
+      // Wait before retrying
+      await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
     }
-  } catch (error) {
-    console.error('Error in Gemini analysis:', error);
-    yield {
-      positivePoints: ["Error analyzing content. Please try again."],
-      negativePoints: [],
-      neutralPoints: [],
-      businessImpact: [],
-      marketImpact: []
-    };
   }
 }
