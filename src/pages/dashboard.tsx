@@ -158,6 +158,13 @@ export default function Dashboard() {
                 Currently analyzing: <span className="font-medium text-foreground">{selectedCompany.name}</span>
               </div>
             )}
+            <MaterialButton
+              variant="outlined"
+              color="secondary"
+              onClick={() => signOut()}
+            >
+              Logout
+            </MaterialButton>
           </div>
         </div>
 
