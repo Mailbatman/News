@@ -19,9 +19,9 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
   if (!analysis) {
     return (
       <MaterialCard elevation="medium" className="p-6">
-        <Alert variant="destructive">
+        <Alert>
           <AlertDescription>
-            No analysis data available. Please try again.
+            No news articles found for the selected company. Please try a different company or check back later.
           </AlertDescription>
         </Alert>
       </MaterialCard>
