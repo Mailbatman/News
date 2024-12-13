@@ -1,5 +1,5 @@
-import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { MaterialCard } from "@/components/ui/material-card";
 
 interface AnalysisPoint {
   positivePoints: string[];
