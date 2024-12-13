@@ -44,13 +44,13 @@ const MaterialButton = React.forwardRef<HTMLButtonElement, MaterialButtonProps>(
         error: "bg-red-500 text-white hover:bg-red-600",
       },
       outlined: {
-        primary: "border-2 border-primary text-primary hover:bg-primary/10",
-        secondary: "border-2 border-secondary text-secondary hover:bg-secondary/10",
+        primary: "border-2 border-primary text-black hover:bg-primary/10",
+        secondary: "border-2 border-secondary text-black hover:bg-secondary/10",
         error: "border-2 border-red-500 text-red-500 hover:bg-red-50",
       },
       text: {
-        primary: "text-primary hover:bg-primary/10",
-        secondary: "text-secondary hover:bg-secondary/10",
+        primary: "text-black hover:bg-primary/10",
+        secondary: "text-black hover:bg-secondary/10",
         error: "text-red-500 hover:bg-red-50",
       },
     }
