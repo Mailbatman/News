@@ -34,11 +34,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
+    if (!process.env.GOOGLE_NEWS_API_KEY) {
+      console.error('GOOGLE_NEWS_API_KEY is not set');
+      throw new Error('News API configuration error');
+    }
+
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const fromDate = sevenDaysAgo.toISOString().split('T')[0];
     
-    const newsApiUrl = `https://newsapi.org/v2/everything?q=${encodeURIComponent(company as string)}&language=en&from=${fromDate}&sortBy=publishedAt&pageSize=10&apiKey=${process.env.GOOGLE_NEWS_API_KEY}`;
+    // Clean and prepare the company name for search
+    const searchQuery = (company as string)
+      .replace(/\s+/g, ' ')  // normalize spaces
+      .trim();
+      
+    const newsApiUrl = `https://newsapi.org/v2/everything?q="${encodeURIComponent(searchQuery)}"&language=en&from=${fromDate}&sortBy=publishedAt&pageSize=10&apiKey=${process.env.GOOGLE_NEWS_API_KEY}`;
     
     console.log('Fetching news from URL:', newsApiUrl.replace(process.env.GOOGLE_NEWS_API_KEY!, '[REDACTED]'));
     const response = await fetch(newsApiUrl);
