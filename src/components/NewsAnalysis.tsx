@@ -143,11 +143,6 @@ export function NewsAnalysis({ company, analysis }: NewsAnalysisProps) {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">Summarised News</h2>
-            <div className="text-sm flex items-center gap-2">
-              <span className="text-green-600 font-medium">Recent</span>
-              <span className="text-yellow-600 font-medium">•</span>
-              <span className="text-blue-600 font-medium">Live</span>
-            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {sentimentSections.map((section, index) => (
