@@ -49,7 +49,7 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
           topP: 0.8, // Slightly reduced for more focused responses
           topK: 40, // Increased for more diverse responses
           candidateCount: 1, // Reduced to single candidate for faster processing
-          maxOutputTokens: 2048, // Increased token limit for more detailed analysis
+          maxOutputTokens: 1024, // Standard token limit for analysis
         },
         safetySettings: [
           {
