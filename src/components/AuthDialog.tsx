@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
 import GoogleButton from "./GoogleButton";
+import { useToast } from "@/components/ui/use-toast";
 
 interface AuthDialogProps {
   isOpen: boolean;
@@ -16,7 +17,10 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
   const [mode, setMode] = useState<"login" | "signup">(defaultMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const { signIn, signUp } = useAuth();
+  const { toast } = useToast();
 
   // Reset mode when defaultMode prop changes
   useEffect(() => {
@@ -28,6 +32,8 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
     if (!isOpen) {
       setEmail("");
       setPassword("");
+      setName("");
+      setConfirmPassword("");
     }
   }, [isOpen]);
 
@@ -35,11 +41,20 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
     e.preventDefault();
     try {
       if (mode === "login") {
-        await signIn({ email, password });
+        await signIn(email, password);
+        onClose();
       } else {
-        await signUp({ email, password });
+        if (password !== confirmPassword) {
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Passwords do not match",
+          });
+          return;
+        }
+        await signUp(email, password, name);
+        onClose();
       }
-      onClose();
     } catch (error) {
       console.error("Auth error:", error);
     }
@@ -71,6 +86,19 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
         </DialogHeader>
         <div className="p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === "signup" && (
+              <div className="space-y-2">
+                <Label htmlFor="name">Full Name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -93,6 +121,19 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                 required
               />
             </div>
+            {mode === "signup" && (
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="Confirm your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </div>
+            )}
             <Button 
               type="submit" 
               className={`w-full ${mode === 'login' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-green-600 hover:bg-green-700'}`}
