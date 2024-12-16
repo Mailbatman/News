@@ -41,9 +41,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       throw new Error('News API configuration error');
     }
 
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    const fromDate = sevenDaysAgo.toISOString().split('T')[0];
+    // Get date range from query parameters
+    const dateRange = (req.query.dateRange as string) || 'week';
+    const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
+    
+    const fromDate = new Date();
+    fromDate.setDate(fromDate.getDate() - daysToSubtract);
+    const fromDateStr = fromDate.toISOString().split('T')[0];
     
     // Clean and prepare the company name for search
     const searchQuery = (company as string)
