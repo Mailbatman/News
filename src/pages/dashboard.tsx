@@ -65,16 +65,26 @@ export default function Dashboard() {
 
   const addCompany = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCompany.trim()) return;
+    if (!newCompany.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Please enter a company name",
+      });
+      return;
+    }
 
+    setAddingCompany(true);
     try {
       const response = await fetch('/api/companies', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name: newCompany }),
+        body: JSON.stringify({ name: newCompany.trim() }),
       });
+
+      const data = await response.json();
 
       if (response.ok) {
         await fetchCompanies();
@@ -82,6 +92,12 @@ export default function Dashboard() {
         toast({
           title: "Success",
           description: "Company added successfully",
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: data.error || "Failed to add company",
         });
       }
     } catch (error) {
@@ -91,6 +107,8 @@ export default function Dashboard() {
         title: "Error",
         description: "Failed to add company",
       });
+    } finally {
+      setAddingCompany(false);
     }
   };
 
