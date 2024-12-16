@@ -51,7 +51,9 @@ export function useNewsStream(company: string, dateRange?: string) {
           signal,
           headers: {
             'Accept': 'text/event-stream',
-            'Cache-Control': 'no-cache',
+            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+            'Pragma': 'no-cache',
+            'Connection': 'keep-alive',
           },
         });
 
