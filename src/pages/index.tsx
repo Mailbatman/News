@@ -33,7 +33,7 @@ export default function Home() {
             <div className="flex justify-center gap-4 pt-4">
               <Button
                 size="lg"
-                onClick={() => router.push('/signup')}
+                onClick={() => handleAuthClick("signup")}
                 className="w-full md:w-auto"
               >
                 Start Free Trial
@@ -41,7 +41,7 @@ export default function Home() {
               <Button
                 size="lg"
                 variant="outline"
-                onClick={() => router.push('/login')}
+                onClick={() => handleAuthClick("login")}
                 className="w-full md:w-auto"
               >
                 Sign In
