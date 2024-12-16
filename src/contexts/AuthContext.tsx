@@ -8,8 +8,7 @@ interface AuthContextType {
   user: User | null;
   createUser: (user: User) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
-  signInWithMagicLink: (email: string) => Promise<void>;
+  signUp: (email: string, password: string, name: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
@@ -21,7 +20,6 @@ export const AuthContext = createContext<AuthContextType>({
   createUser: async () => {},
   signIn: async () => {},
   signUp: async () => {},
-  signInWithMagicLink: async () => {},
   signInWithGoogle: async () => {},
   signOut: async () => {},
   resetPassword: async () => {},
@@ -102,10 +100,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email: string, password: string, name: string) => {
     const { data, error } = await supabase.auth.signUp({
       email,
-      password
+      password,
+      options: {
+        data: {
+          full_name: name
+        }
+      }
     });
 
     if (data.user) {
@@ -123,32 +126,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       toast({
         title: "Success",
         description: "Sign up successful! Please login to continue.",
-      });
-    }
-  };
-
-  const signInWithMagicLink = async (email: string) => {
-    const { data, error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}/dashboard`,
-      },
-    });
-    if (!error && data.user) {
-      await createUser(data.user);
-    }
-    if (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message,
-      });
-      throw error;
-    } else {
-      toast({
-        title: "Success",
-        description: "Check your email for the login link",
       });
     }
   };
@@ -213,12 +190,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       createUser,
       signIn,
       signUp,
-      signInWithMagicLink,
       signInWithGoogle,
       signOut,
       resetPassword,
       initializing,
-
     }}>
       {children}
     </AuthContext.Provider>
