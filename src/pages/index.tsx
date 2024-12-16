@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Logo from "@/components/Logo";
-import { useRouter } from "next/navigation";
+import { AuthDialog } from "@/components/AuthDialog";
 
 export default function Home() {
   const router = useRouter();
