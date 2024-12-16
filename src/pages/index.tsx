@@ -111,7 +111,7 @@ export default function Home() {
                 </p>
                 <Button
                   size="lg"
-                  onClick={() => router.push('/signup')}
+                  onClick={() => handleAuthClick("signup")}
                   className="mt-4"
                 >
                   Get Started Now
