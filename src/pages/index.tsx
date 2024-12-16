@@ -9,21 +9,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div className="container mx-auto px-4 py-4">
           <Logo />
-          <div className="flex gap-4">
-            <Button
-              variant="ghost"
-              onClick={() => router.push('/login')}
-            >
-              Login
-            </Button>
-            <Button
-              onClick={() => router.push('/signup')}
-            >
-              Sign Up
-            </Button>
-          </div>
         </div>
       </header>
 
