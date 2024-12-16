@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { NewsAnalysis } from "@/components/NewsAnalysis";
 import { MaterialCard } from '@/components/ui/material-card';
 import { MaterialButton } from '@/components/ui/material-button';
+import { Badge } from "@/components/ui/badge";
 
 interface Company {
   id: string;
