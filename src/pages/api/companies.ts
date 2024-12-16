@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma';
 import { createClient } from '@/util/supabase/api';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  // Enable CORS
+  // Enable CORS and set SSE headers
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
@@ -18,6 +18,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return;
   }
 
+  // Set SSE headers for GET requests
+  if (req.method === 'GET') {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+  }
+
   try {
     // Initialize Supabase client
     const supabase = createClient(req, res);
@@ -25,11 +32,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (authError) {
       console.error('Authentication error:', authError);
-      return res.status(401).json({ error: 'Authentication failed', details: authError.message });
+      if (req.method === 'GET') {
+        res.write(`data: ${JSON.stringify({ error: 'Authentication failed', details: authError.message })}\n\n`);
+        res.end();
+      } else {
+        res.status(401).json({ error: 'Authentication failed', details: authError.message });
+      }
+      return;
     }
 
     if (!user) {
-      return res.status(401).json({ error: 'No user found' });
+      if (req.method === 'GET') {
+        res.write(`data: ${JSON.stringify({ error: 'No user found' })}\n\n`);
+        res.end();
+      } else {
+        res.status(401).json({ error: 'No user found' });
+      }
+      return;
     }
 
     // Check if user exists in our database
@@ -50,10 +69,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         console.log('Created new user:', dbUser.id);
       } catch (createError: any) {
         console.error('Error creating user:', createError);
-        return res.status(500).json({ 
-          error: 'Failed to create user',
-          details: createError.message 
-        });
+        if (req.method === 'GET') {
+          res.write(`data: ${JSON.stringify({ error: 'Failed to create user', details: createError.message })}\n\n`);
+          res.end();
+        } else {
+          res.status(500).json({ error: 'Failed to create user', details: createError.message });
+        }
+        return;
       }
     }
 
@@ -67,14 +89,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             createdAt: 'desc',
           },
         });
-        return res.status(200).json(companies);
+        
+        // Send the companies as SSE
+        res.write(`data: ${JSON.stringify(companies)}\n\n`);
+        res.end();
       } catch (error: any) {
         console.error('Error fetching companies:', error);
-        return res.status(500).json({ 
-          error: 'Failed to fetch companies',
-          details: error.message 
-        });
+        res.write(`data: ${JSON.stringify({ error: 'Failed to fetch companies', details: error.message })}\n\n`);
+        res.end();
       }
+      return;
     }
 
     if (req.method === 'POST') {
@@ -151,9 +175,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (error: any) {
     console.error('Server error:', error);
-    return res.status(500).json({ 
-      error: 'Internal server error',
-      details: error.message 
-    });
+    if (req.method === 'GET') {
+      res.write(`data: ${JSON.stringify({ error: 'Internal server error', details: error.message })}\n\n`);
+      res.end();
+    } else {
+      res.status(500).json({ 
+        error: 'Internal server error',
+        details: error.message 
+      });
+    }
   }
 }
