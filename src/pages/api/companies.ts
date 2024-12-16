@@ -7,8 +7,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const supabase = createClient(req, res);
     const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-    if (authError || !user) {
-      return res.status(401).json({ error: 'Unauthorized' });
+    if (authError) {
+      console.error('Authentication error:', authError);
+      return res.status(401).json({ error: 'Authentication failed', details: authError.message });
+    }
+
+    if (!user) {
+      return res.status(401).json({ error: 'No user found' });
     }
 
     // Check if user exists in our database
@@ -38,9 +43,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           },
         });
         return res.status(200).json(companies);
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error fetching companies:', error);
-        return res.status(500).json({ error: 'Failed to fetch companies' });
+        return res.status(500).json({ 
+          error: 'Failed to fetch companies',
+          details: error.message 
+        });
       }
     }
 
@@ -73,54 +81,51 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         // Trigger initial news fetch for the new company
         try {
           console.log('Starting initial news fetch for company:', name);
-          console.log('Request headers:', JSON.stringify(req.headers, null, 2));
           
-          const baseUrl = process.env.VERCEL_URL ? 
-            `https://${process.env.VERCEL_URL}` : 
-            'http://localhost:3000';
+          const protocol = process.env.NODE_ENV === 'production' ? 'https' : 'http';
+          const host = req.headers.host || 'localhost:3000';
+          const baseUrl = `${protocol}://${host}`;
           const newsApiUrl = `${baseUrl}/api/news?company=${encodeURIComponent(name)}`;
           
           console.log('Attempting to fetch news from:', newsApiUrl);
           
           const response = await fetch(newsApiUrl, {
             headers: {
-              cookie: req.headers.cookie || '', // Forward auth cookies
+              'Cookie': req.headers.cookie || '',
               'Content-Type': 'application/json',
               'Authorization': req.headers.authorization || '',
-              'x-debug-company-add': 'true', // Debug header to track requests from company addition
             },
           });
           
-          console.log('News API Response Status:', response.status);
-          
           if (!response.ok) {
             const errorText = await response.text();
-            console.error('News API Error Response:', {
+            console.error('News API Error:', {
               status: response.status,
               statusText: response.statusText,
               body: errorText
             });
-            throw new Error(`News API responded with status ${response.status}: ${errorText}`);
+          } else {
+            const responseData = await response.json();
+            console.log('Successfully fetched initial news for company:', {
+              articleCount: responseData.articles?.length || 0,
+              hasAnalysis: !!responseData.analysis
+            });
           }
-          
-          const responseData = await response.json();
-          console.log('News API Response Data:', {
-            articleCount: responseData.articles?.length || 0,
-            hasAnalysis: !!responseData.analysis
-          });
-          
-        } catch (newsError) {
-          console.error('Detailed error fetching initial news:', {
-            error: newsError,
-            message: newsError.message,
+        } catch (newsError: any) {
+          console.error('Error fetching initial news:', {
+            error: newsError.message,
             stack: newsError.stack,
           });
+          // Don't fail the company creation if news fetch fails
         }
 
         return res.status(201).json(company);
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error creating company:', error);
-        return res.status(500).json({ error: 'Failed to create company' });
+        return res.status(500).json({ 
+          error: 'Failed to create company',
+          details: error.message 
+        });
       }
     }
 
@@ -150,15 +155,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         });
 
         return res.status(200).json({ message: 'Company deleted successfully' });
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error deleting company:', error);
-        return res.status(500).json({ error: 'Failed to delete company' });
+        return res.status(500).json({ 
+          error: 'Failed to delete company',
+          details: error.message 
+        });
       }
     }
 
     return res.status(405).json({ error: 'Method not allowed' });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Server error:', error);
-    return res.status(500).json({ error: 'Internal server error' });
+    return res.status(500).json({ 
+      error: 'Internal server error',
+      details: error.message 
+    });
   }
 }
