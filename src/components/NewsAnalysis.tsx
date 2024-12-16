@@ -1,4 +1,5 @@
-import { useState } from 'react';
+'use client';
+
 import { useState } from 'react';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
@@ -6,10 +7,6 @@ import { MaterialButton } from "@/components/ui/material-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NewsFilters } from "@/components/NewsFilters";
 import { NewsArticle, NewsFilters as NewsFiltersType } from "@/types/news";
-import { filterArticles } from "@/util/newsCategories";
-import { Badge } from "@/components/ui/badge";
-import { NewsFilters } from "@/components/NewsFilters";
-import { NewsArticle, NewsFilters as NewsFiltersType, AnalysisPoint } from "@/types/news";
 import { filterArticles } from "@/util/newsCategories";
 import { Badge } from "@/components/ui/badge";
 
@@ -28,6 +25,64 @@ interface NewsAnalysisProps {
   isLoading?: boolean;
 }
 
+interface AnalysisSectionProps {
+  title: string;
+  icon: string;
+  points: string[];
+  color: "primary" | "secondary" | "error";
+  bgColor: string;
+  isLoading: boolean;
+}
+
+const AnalysisSection = ({ 
+  title, 
+  icon,
+  points,
+  color,
+  bgColor,
+  isLoading
+}: AnalysisSectionProps) => (
+  <MaterialCard elevation="low" className={`overflow-hidden ${bgColor}`}>
+    <div className="p-4">
+      <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+        <span className="text-xl">{icon}</span>
+        {title}
+      </h3>
+      <ul className="space-y-2">
+        {isLoading ? (
+          <>
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-[90%]" />
+            <Skeleton className="h-4 w-[80%]" />
+          </>
+        ) : points && points.length > 0 ? (
+          points.map((point, pointIndex) => (
+            <li key={pointIndex} className="text-sm flex gap-2 items-start">
+              <span className="mt-1">•</span>
+              {point.startsWith('http') ? (
+                <div className="flex items-center gap-2">
+                  <MaterialButton
+                    variant="text"
+                    color={color}
+                    size="small"
+                    onClick={() => window.open(point, '_blank')}
+                  >
+                    {new URL(point).hostname.replace('www.', '')}
+                  </MaterialButton>
+                </div>
+              ) : (
+                <span>{point}</span>
+              )}
+            </li>
+          ))
+        ) : (
+          <li className="text-muted-foreground text-sm">No points available</li>
+        )}
+      </ul>
+    </div>
+  </MaterialCard>
+);
+
 export function NewsAnalysis({ company, articles = [], analysis, isLoading = false }: NewsAnalysisProps) {
   const [filters, setFilters] = useState<NewsFiltersType>({
     categories: [],
@@ -37,14 +92,7 @@ export function NewsAnalysis({ company, articles = [], analysis, isLoading = fal
   });
 
   const filteredArticles = filterArticles(articles, filters);
-  const [filters, setFilters] = useState<NewsFiltersType>({
-    categories: [],
-    dateRange: 'week',
-    minRelevanceScore: 0,
-    searchTerm: ''
-  });
 
-  const filteredArticles = filterArticles(articles, filters);
   if ((!analysis || Object.keys(analysis).length === 0) && !isLoading) {
     return (
       <MaterialCard elevation="medium" className="p-6">
@@ -119,60 +167,6 @@ export function NewsAnalysis({ company, articles = [], analysis, isLoading = fal
     },
   ];
 
-  const AnalysisSection = ({ 
-    title, 
-    icon,
-    points,
-    color,
-    bgColor
-  }: { 
-    title: string;
-    icon: string;
-    points: string[];
-    color: "primary" | "secondary" | "error";
-    bgColor: string;
-  }) => (
-    <MaterialCard elevation="low" className={`overflow-hidden ${bgColor}`}>
-      <div className="p-4">
-        <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <span className="text-xl animate-slide-right">{icon}</span>
-          {title}
-        </h3>
-        <ul className="space-y-2">
-          {isLoading ? (
-            <>
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-[90%]" />
-              <Skeleton className="h-4 w-[80%]" />
-            </>
-          ) : points && points.length > 0 ? (
-            points.map((point, pointIndex) => (
-              <li key={pointIndex} className="text-sm flex gap-2 items-start animate-fade-in">
-                <span className="mt-1">•</span>
-                {point.startsWith('http') ? (
-                  <div className="flex items-center gap-2">
-                    <MaterialButton
-                      variant="text"
-                      color={color}
-                      size="small"
-                      onClick={() => window.open(point, '_blank')}
-                    >
-                      {new URL(point).hostname.replace('www.', '')}
-                    </MaterialButton>
-                  </div>
-                ) : (
-                  <span>{point}</span>
-                )}
-              </li>
-            ))
-          ) : (
-            <li className="text-muted-foreground text-sm">No points available</li>
-          )}
-        </ul>
-      </div>
-    </MaterialCard>
-  );
-
   return (
     <div className="space-y-6">
       <NewsFilters onFiltersChange={setFilters} />
@@ -218,29 +212,46 @@ export function NewsAnalysis({ company, articles = [], analysis, isLoading = fal
       <MaterialCard elevation="medium" className="p-6">
         <div className="space-y-6">
           {/* Summarized News */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold">Summarised News</h2>
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold">Summarised News</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {sentimentSections.map((section, index) => (
+                <AnalysisSection 
+                  key={index}
+                  title={section.title}
+                  icon={section.icon}
+                  points={section.points}
+                  color={section.color as "primary" | "secondary" | "error"}
+                  bgColor={section.bgColor}
+                  isLoading={isLoading}
+                />
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {sentimentSections.map((section, index) => (
-              <AnalysisSection key={index} {...section} />
-            ))}
-          </div>
-        </div>
 
-        {/* Business and Market Impact */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold">Business and Market Impact</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {impactSections.map((section, index) => (
-              <AnalysisSection key={index} {...section} />
-            ))}
+          {/* Business and Market Impact */}
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold">Business and Market Impact</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {impactSections.map((section, index) => (
+                <AnalysisSection 
+                  key={index}
+                  title={section.title}
+                  icon={section.icon}
+                  points={section.points}
+                  color={section.color as "primary" | "secondary" | "error"}
+                  bgColor={section.bgColor}
+                  isLoading={isLoading}
+                />
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-    </MaterialCard>
+      </MaterialCard>
+    </div>
   );
 }
