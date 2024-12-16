@@ -72,15 +72,47 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         // Trigger initial news fetch for the new company
         try {
-          const newsApiUrl = `${process.env.VERCEL_URL || `http://localhost:3000`}/api/news?company=${encodeURIComponent(name)}`;
-          await fetch(newsApiUrl, {
+          console.log('Starting initial news fetch for company:', name);
+          console.log('Request headers:', JSON.stringify(req.headers, null, 2));
+          
+          const baseUrl = process.env.VERCEL_URL ? 
+            `https://${process.env.VERCEL_URL}` : 
+            'http://localhost:3000';
+          const newsApiUrl = `${baseUrl}/api/news?company=${encodeURIComponent(name)}`;
+          
+          console.log('Attempting to fetch news from:', newsApiUrl);
+          
+          const response = await fetch(newsApiUrl, {
             headers: {
               cookie: req.headers.cookie || '', // Forward auth cookies
+              'Content-Type': 'application/json',
             },
           });
+          
+          console.log('News API Response Status:', response.status);
+          
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error('News API Error Response:', {
+              status: response.status,
+              statusText: response.statusText,
+              body: errorText
+            });
+            throw new Error(`News API responded with status ${response.status}: ${errorText}`);
+          }
+          
+          const responseData = await response.json();
+          console.log('News API Response Data:', {
+            articleCount: responseData.articles?.length || 0,
+            hasAnalysis: !!responseData.analysis
+          });
+          
         } catch (newsError) {
-          console.error('Error fetching initial news:', newsError);
-          // Don't fail the company creation if news fetch fails
+          console.error('Detailed error fetching initial news:', {
+            error: newsError,
+            message: newsError.message,
+            stack: newsError.stack,
+          });
         }
 
         return res.status(201).json(company);
