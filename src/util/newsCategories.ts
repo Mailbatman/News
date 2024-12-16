@@ -78,39 +78,12 @@ export function filterArticles(
   articles: NewsArticle[],
   filters: {
     categories?: NewsCategory[];
-    dateRange?: 'day' | 'week' | 'month';
-    minRelevanceScore?: number;
     searchTerm?: string;
   }
 ): NewsArticle[] {
   return articles.filter(article => {
     // Filter by categories
     if (filters.categories?.length && !filters.categories.includes(article.category)) {
-      return false;
-    }
-    
-    // Filter by date range
-    if (filters.dateRange) {
-      const articleDate = new Date(article.publishedAt);
-      const now = new Date();
-      const diff = now.getTime() - articleDate.getTime();
-      const dayInMs = 24 * 60 * 60 * 1000;
-      
-      switch (filters.dateRange) {
-        case 'day':
-          if (diff > dayInMs) return false;
-          break;
-        case 'week':
-          if (diff > 7 * dayInMs) return false;
-          break;
-        case 'month':
-          if (diff > 30 * dayInMs) return false;
-          break;
-      }
-    }
-    
-    // Filter by relevance score
-    if (filters.minRelevanceScore !== undefined && article.relevanceScore < filters.minRelevanceScore) {
       return false;
     }
     
