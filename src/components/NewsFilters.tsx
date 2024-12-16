@@ -3,8 +3,6 @@ import { NewsCategory, NewsFilters } from '@/types/news';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Badge } from '@/components/ui/badge';
 
 interface NewsFiltersProps {
@@ -23,16 +21,8 @@ const categories: NewsCategory[] = [
   'Other'
 ];
 
-const dateRanges = [
-  { value: 'day', label: '24h' },
-  { value: 'week', label: 'Week' },
-  { value: 'month', label: 'Month' }
-];
-
 export function NewsFilters({ onFiltersChange }: NewsFiltersProps) {
   const [selectedCategories, setSelectedCategories] = useState<NewsCategory[]>([]);
-  const [dateRange, setDateRange] = useState<'day' | 'week' | 'month'>('week');
-  const [minRelevanceScore, setMinRelevanceScore] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
 
   const handleCategoryToggle = (category: NewsCategory) => {
@@ -41,19 +31,15 @@ export function NewsFilters({ onFiltersChange }: NewsFiltersProps) {
       : [...selectedCategories, category];
     
     setSelectedCategories(newCategories);
-    updateFilters(newCategories, dateRange, minRelevanceScore, searchTerm);
+    updateFilters(newCategories, searchTerm);
   };
 
   const updateFilters = (
     categories: NewsCategory[],
-    range: 'day' | 'week' | 'month',
-    relevance: number,
     search: string
   ) => {
     onFiltersChange({
       categories,
-      dateRange: range,
-      minRelevanceScore: relevance,
       searchTerm: search
     });
   };
@@ -68,7 +54,7 @@ export function NewsFilters({ onFiltersChange }: NewsFiltersProps) {
           value={searchTerm}
           onChange={(e) => {
             setSearchTerm(e.target.value);
-            updateFilters(selectedCategories, dateRange, minRelevanceScore, e.target.value);
+            updateFilters(selectedCategories, e.target.value);
           }}
           className="w-full"
         />
@@ -88,42 +74,6 @@ export function NewsFilters({ onFiltersChange }: NewsFiltersProps) {
             </Badge>
           ))}
         </div>
-      </div>
-
-      <div>
-        <Label>Time Range</Label>
-        <ToggleGroup
-          type="single"
-          value={dateRange}
-          onValueChange={(value: 'day' | 'week' | 'month') => {
-            if (value) {
-              setDateRange(value);
-              updateFilters(selectedCategories, value, minRelevanceScore, searchTerm);
-            }
-          }}
-          className="justify-start mt-2"
-        >
-          {dateRanges.map((range) => (
-            <ToggleGroupItem key={range.value} value={range.value}>
-              {range.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
-
-      <div>
-        <Label>Minimum Relevance Score: {minRelevanceScore.toFixed(1)}</Label>
-        <Slider
-          min={0}
-          max={1}
-          step={0.1}
-          value={[minRelevanceScore]}
-          onValueChange={(value) => {
-            setMinRelevanceScore(value[0]);
-            updateFilters(selectedCategories, dateRange, value[0], searchTerm);
-          }}
-          className="mt-2"
-        />
       </div>
     </Card>
   );
