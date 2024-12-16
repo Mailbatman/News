@@ -1,8 +1,13 @@
 import { useState } from 'react';
+import { useState } from 'react';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
 import { MaterialButton } from "@/components/ui/material-button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { NewsFilters } from "@/components/NewsFilters";
+import { NewsArticle, NewsFilters as NewsFiltersType } from "@/types/news";
+import { filterArticles } from "@/util/newsCategories";
+import { Badge } from "@/components/ui/badge";
 import { NewsFilters } from "@/components/NewsFilters";
 import { NewsArticle, NewsFilters as NewsFiltersType, AnalysisPoint } from "@/types/news";
 import { filterArticles } from "@/util/newsCategories";
