@@ -87,11 +87,18 @@ export default function Dashboard() {
       const data = await response.json();
 
       if (response.ok) {
+        const newCompanyData = data;
         await fetchCompanies();
         setNewCompany('');
         toast({
           title: "Success",
           description: "Company added successfully",
+        });
+        
+        // Automatically fetch news for the newly added company
+        fetchNews({
+          id: newCompanyData.id,
+          name: newCompanyData.name
         });
       } else {
         toast({
