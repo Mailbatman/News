@@ -3,6 +3,14 @@ import prisma from '@/lib/prisma';
 import { createClient } from '@/util/supabase/api';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  // For SSE, we need to disable Next.js body parsing
+  if (req.method === 'GET') {
+    // @ts-ignore
+    res.socket.server.timeout = 0;
+    // @ts-ignore
+    res.socket.setNoDelay(true);
+  }
+
   // Enable CORS and set SSE headers
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -21,8 +29,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // Set SSE headers for GET requests
   if (req.method === 'GET') {
     res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Connection', 'keep-alive');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
   }
 
   try {
