@@ -5,7 +5,13 @@ import Logo from "@/components/Logo";
 import { AuthDialog } from "@/components/AuthDialog";
 
 export default function Home() {
-  const router = useRouter();
+  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+
+  const handleAuthClick = (mode: "login" | "signup") => {
+    setAuthMode(mode);
+    setShowAuth(true);
+  };
 
   return (
     <div className="min-h-screen bg-background">
