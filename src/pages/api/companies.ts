@@ -69,6 +69,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             userId: user.id,
           },
         });
+
+        // Trigger initial news fetch for the new company
+        try {
+          const newsApiUrl = `${process.env.VERCEL_URL || `http://localhost:3000`}/api/news?company=${encodeURIComponent(name)}`;
+          await fetch(newsApiUrl, {
+            headers: {
+              cookie: req.headers.cookie || '', // Forward auth cookies
+            },
+          });
+        } catch (newsError) {
+          console.error('Error fetching initial news:', newsError);
+          // Don't fail the company creation if news fetch fails
+        }
+
         return res.status(201).json(company);
       } catch (error) {
         console.error('Error creating company:', error);
