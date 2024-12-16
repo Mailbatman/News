@@ -13,20 +13,38 @@ export const config = {
 const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
   for (let i = 0; i < retries; i++) {
     try {
+      console.log(`Attempt ${i + 1} to fetch news from:`, url.replace(/apiKey=([^&]+)/, 'apiKey=[REDACTED]'));
+      
       const response = await fetch(url);
-      const data = await response.json();
+      console.log('Raw response status:', response.status);
+      console.log('Raw response headers:', JSON.stringify(Object.fromEntries(response.headers.entries())));
+      
+      const text = await response.text(); // Get raw response text
+      console.log('Raw response body:', text);
+      
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (parseError) {
+        console.error('Failed to parse response as JSON:', parseError);
+        throw new Error(`Invalid JSON response: ${text}`);
+      }
       
       if (response.status === 429) {
-        throw new Error('Rate limit exceeded');
+        console.error('Rate limit response:', data);
+        throw new Error(`Rate limit exceeded: ${JSON.stringify(data)}`);
       }
       
       if (data.status === 'error') {
-        throw new Error(data.message || 'News API returned an error');
+        console.error('API error response:', data);
+        throw new Error(`News API error: ${data.message || JSON.stringify(data)}`);
       }
       
       return data;
     } catch (error) {
+      console.error(`Attempt ${i + 1} failed:`, error);
       if (i === retries - 1) throw error;
+      console.log(`Waiting ${delay * (i + 1)}ms before retry...`);
       await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
     }
   }
@@ -36,24 +54,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   console.log('News API request received:', {
     method: req.method,
     query: req.query,
-    headers: JSON.stringify(req.headers),
+    headers: req.headers,
     timestamp: new Date().toISOString()
   });
 
-  // Debug auth token
-  const authHeader = req.headers.cookie || '';
-  console.log('Auth header present:', !!authHeader);
-
   if (req.method !== 'GET') {
-    console.error('Invalid method:', req.method);
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   const supabase = createClient(req, res);
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+  if (authError) {
+    console.error('Auth error:', authError);
+    return res.status(401).json({ error: 'Authentication error', details: authError });
+  }
 
   if (!user) {
-    return res.status(401).json({ error: 'Unauthorized' });
+    return res.status(401).json({ error: 'No user found' });
   }
 
   const { company } = req.query;
@@ -64,11 +82,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     if (!process.env.GOOGLE_NEWS_API_KEY) {
-      console.error('GOOGLE_NEWS_API_KEY is not set');
-      throw new Error('News API configuration error');
+      throw new Error('GOOGLE_NEWS_API_KEY is not set');
     }
 
-    // Get date range from query parameters
     const dateRange = (req.query.dateRange as string) || 'week';
     const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
     
@@ -82,15 +98,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .replace(/\s+/g, ' ')     // normalize spaces
       .trim();
       
+    console.log('Prepared search query:', searchQuery);
+      
     const newsApiUrl = `https://newsapi.org/v2/everything?q="${encodeURIComponent(searchQuery)}"&language=en&from=${fromDate}&sortBy=publishedAt&pageSize=10&excludeDomains=indiatimes.com,globenewswire.com,etfdailynews.com&apiKey=${process.env.GOOGLE_NEWS_API_KEY}`;
-    
-    console.log('Fetching news from URL:', newsApiUrl.replace(process.env.GOOGLE_NEWS_API_KEY!, '[REDACTED]'));
     
     const data = await fetchWithRetry(newsApiUrl);
 
     console.log('News API Response:', {
       status: data.status,
       totalResults: data.totalResults,
+      articlesCount: data.articles?.length
     });
 
     if (!data.articles || data.articles.length === 0) {
@@ -100,22 +117,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           positivePoints: [],
           negativePoints: [],
           neutralPoints: [],
-          businessImpact: [],
+          businessImpact: ['No recent news found for this company'],
           marketImpact: []
         }
       });
     }
 
     // Process articles with categories and relevance scores
-    const processedArticles: NewsArticle[] = data.articles.map((article: any) => ({
-      title: article.title || '',
-      description: article.description || '',
-      url: article.url || '',
-      publishedAt: article.publishedAt || new Date().toISOString(),
-      source: article.source?.name || new URL(article.url).hostname.replace('www.', ''),
-      category: categorizeNews(article),
-      relevanceScore: calculateRelevanceScore(article)
-    }));
+    const processedArticles: NewsArticle[] = data.articles.map((article: any) => {
+      console.log('Processing article:', {
+        title: article.title,
+        url: article.url,
+        source: article.source?.name
+      });
+      
+      return {
+        title: article.title || '',
+        description: article.description || '',
+        url: article.url || '',
+        publishedAt: article.publishedAt || new Date().toISOString(),
+        source: article.source?.name || new URL(article.url).hostname.replace('www.', ''),
+        category: categorizeNews(article),
+        relevanceScore: calculateRelevanceScore(article)
+      };
+    });
 
     // Prepare content for analysis
     const articlesContent = data.articles
@@ -130,6 +155,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .filter((content: string) => content.length > 0)
       .join('\n\n');
 
+    console.log('Articles content length:', articlesContent.length);
+
     if (!articlesContent) {
       return res.status(200).json({ 
         articles: processedArticles,
@@ -137,7 +164,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           positivePoints: [],
           negativePoints: [],
           neutralPoints: [],
-          businessImpact: [],
+          businessImpact: ['No content available for analysis'],
           marketImpact: []
         }
       });
@@ -155,55 +182,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     })}\n\n`);
 
     // Start analysis with streaming
-    console.log('Starting streaming analysis for:', company);
+    console.log('Starting streaming analysis for:', searchQuery);
     const analysisGenerator = analyzeNewsContent(articlesContent, searchQuery);
     
-    try {
-      for await (const analysisUpdate of analysisGenerator) {
-        res.write(`data: ${JSON.stringify({
-          type: 'analysis',
-          data: analysisUpdate
-        })}\n\n`);
-      }
-    } catch (analysisError) {
-      console.error('Error during analysis:', analysisError);
+    for await (const analysisUpdate of analysisGenerator) {
+      console.log('Analysis update:', analysisUpdate);
       res.write(`data: ${JSON.stringify({
         type: 'analysis',
-        data: {
-          positivePoints: [],
-          negativePoints: [],
-          neutralPoints: [],
-          businessImpact: ["Unable to analyze news content at this time"],
-          marketImpact: []
-        }
+        data: analysisUpdate
       })}\n\n`);
     }
 
     res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
     res.end();
 
-  } catch (error) {
-    console.error('Error fetching news:', error);
-    const errorResponse = {
-      error: 'Failed to fetch news',
-      articles: [],
-      analysis: {
-        positivePoints: [],
-        negativePoints: [],
-        neutralPoints: [],
-        businessImpact: ["Error occurred while fetching news"],
-        marketImpact: []
-      }
-    };
-
-    if (!res.headersSent) {
-      return res.status(500).json(errorResponse);
-    } else {
-      res.write(`data: ${JSON.stringify({
-        type: 'error',
-        ...errorResponse
-      })}\n\n`);
-      res.end();
-    }
+  } catch (error: any) {
+    console.error('Detailed error:', {
+      message: error.message,
+      stack: error.stack,
+      cause: error.cause,
+    });
+    
+    // Let the error propagate to see the full stack trace
+    throw error;
   }
 }
