@@ -172,6 +172,42 @@ export function NewsAnalysis({ company, articles = [], analysis, isLoading = fal
     <div className="space-y-6">
       <NewsFilters onFiltersChange={setFilters} />
 
+      {/* Recent News Articles */}
+      <MaterialCard elevation="medium" className="p-6">
+        <h2 className="text-xl font-semibold mb-4">Recent News Articles</h2>
+        <div className="space-y-4">
+          {filteredArticles.length > 0 ? (
+            filteredArticles.map((article, index) => (
+              <div key={index} className="p-4 border rounded-lg hover:bg-gray-50">
+                <div className="flex items-start justify-between">
+                  <div className="space-y-1">
+                    <h3 className="font-medium">
+                      <a href={article.url} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">
+                        {article.title}
+                      </a>
+                    </h3>
+                    <p className="text-sm text-gray-600">{article.description}</p>
+                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                      <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
+                      <span>•</span>
+                      <Badge variant="secondary">{article.category}</Badge>
+                      <span>•</span>
+                      <span>Relevance: {article.relevanceScore.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <Alert>
+              <AlertDescription>
+                No articles match the selected filters. Try adjusting your filter criteria.
+              </AlertDescription>
+            </Alert>
+          )}
+        </div>
+      </MaterialCard>
+
       {/* Analysis */}
       <MaterialCard elevation="medium" className="p-6">
         <div className="space-y-6">
