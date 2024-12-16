@@ -3,7 +3,23 @@ import prisma from '@/lib/prisma';
 import { createClient } from '@/util/supabase/api';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  // Enable CORS
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+  );
+
+  // Handle preflight request
+  if (req.method === 'OPTIONS') {
+    res.status(200).end();
+    return;
+  }
+
   try {
+    // Initialize Supabase client
     const supabase = createClient(req, res);
     const { data: { user }, error: authError } = await supabase.auth.getUser();
 
@@ -17,19 +33,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Check if user exists in our database
-    const dbUser = await prisma.user.findUnique({
+    let dbUser = await prisma.user.findUnique({
       where: { id: user.id },
     });
 
     if (!dbUser) {
       // Create user if they don't exist
-      await prisma.user.create({
-        data: {
-          id: user.id,
-          email: user.email || '',
-          name: user.user_metadata?.name || 'Anonymous',
-        },
-      });
+      try {
+        dbUser = await prisma.user.create({
+          data: {
+            id: user.id,
+            email: user.email || '',
+            name: user.user_metadata?.name || 'Anonymous',
+          },
+        });
+        console.log('Created new user:', dbUser.id);
+      } catch (createError: any) {
+        console.error('Error creating user:', createError);
+        return res.status(500).json({ 
+          error: 'Failed to create user',
+          details: createError.message 
+        });
+      }
     }
 
     if (req.method === 'GET') {
@@ -77,47 +102,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             userId: user.id,
           },
         });
-
-        // Trigger initial news fetch for the new company
-        try {
-          console.log('Starting initial news fetch for company:', name);
-          
-          const protocol = process.env.NODE_ENV === 'production' ? 'https' : 'http';
-          const host = req.headers.host || 'localhost:3000';
-          const baseUrl = `${protocol}://${host}`;
-          const newsApiUrl = `${baseUrl}/api/news?company=${encodeURIComponent(name)}`;
-          
-          console.log('Attempting to fetch news from:', newsApiUrl);
-          
-          const response = await fetch(newsApiUrl, {
-            headers: {
-              'Cookie': req.headers.cookie || '',
-              'Content-Type': 'application/json',
-              'Authorization': req.headers.authorization || '',
-            },
-          });
-          
-          if (!response.ok) {
-            const errorText = await response.text();
-            console.error('News API Error:', {
-              status: response.status,
-              statusText: response.statusText,
-              body: errorText
-            });
-          } else {
-            const responseData = await response.json();
-            console.log('Successfully fetched initial news for company:', {
-              articleCount: responseData.articles?.length || 0,
-              hasAnalysis: !!responseData.analysis
-            });
-          }
-        } catch (newsError: any) {
-          console.error('Error fetching initial news:', {
-            error: newsError.message,
-            stack: newsError.stack,
-          });
-          // Don't fail the company creation if news fetch fails
-        }
 
         return res.status(201).json(company);
       } catch (error: any) {
