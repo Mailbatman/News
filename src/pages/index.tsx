@@ -121,6 +121,12 @@ export default function Home() {
           </Card>
         </div>
       </main>
+
+      <AuthDialog 
+        isOpen={showAuth}
+        onClose={() => setShowAuth(false)}
+        defaultMode={authMode}
+      />
     </div>
   )
 }
