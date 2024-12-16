@@ -21,8 +21,6 @@ export type NewsCategory =
 
 export interface NewsFilters {
   categories: NewsCategory[];
-  dateRange: 'day' | 'week' | 'month';
-  minRelevanceScore: number;
   searchTerm: string;
 }
 
