@@ -18,6 +18,7 @@ interface AnalysisPoint {
 
 interface NewsAnalysisProps {
   company: string;
+  articles?: NewsArticle[];
   analysis: AnalysisPoint;
   isLoading?: boolean;
 }
