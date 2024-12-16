@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
 import { MaterialButton } from "@/components/ui/material-button";
