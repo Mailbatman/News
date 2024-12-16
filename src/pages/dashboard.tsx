@@ -39,6 +39,7 @@ export default function Dashboard() {
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [newsData, setNewsData] = useState<NewsAnalysisData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [addingCompany, setAddingCompany] = useState(false);
 
   useEffect(() => {
     fetchCompanies();
