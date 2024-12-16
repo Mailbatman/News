@@ -97,6 +97,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         title: "Success",
         description: "You have successfully signed in",
       });
+      router.push('/dashboard');
     }
   };
 
