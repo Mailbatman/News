@@ -1,6 +1,8 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@/util/supabase/api';
 import { analyzeNewsContent } from '@/util/gemini';
+import { categorizeNews, calculateRelevanceScore } from '@/util/newsCategories';
+import { NewsArticle } from '@/types/news';
 
 export const config = {
   api: {
