@@ -305,10 +305,16 @@ export default function Dashboard() {
                         </div>
                         <ScrollArea className="h-[600px]">
                           <div className="grid gap-4 pr-4">
-                            {newsData.articles.map((article, index) => (
+                            {newsData.articles.map((article: any, index) => (
                               <MaterialCard key={index} elevation="low" className="overflow-hidden">
                                 <div className="p-4">
                                   <div className="space-y-2">
+                                    <div className="flex items-center gap-2 mb-2">
+                                      <Badge variant="secondary">{article.category}</Badge>
+                                      <Badge variant="outline">
+                                        Score: {article.relevanceScore?.toFixed(1)}
+                                      </Badge>
+                                    </div>
                                     <a 
                                       href={article.url} 
                                       target="_blank" 
@@ -323,15 +329,19 @@ export default function Dashboard() {
                                       {article.description}
                                     </p>
                                     <div className="flex items-center justify-between text-xs text-muted-foreground pt-2">
-                                      <time dateTime={article.publishedAt}>
-                                        {new Date(article.publishedAt).toLocaleDateString(undefined, {
-                                          year: 'numeric',
-                                          month: 'short',
-                                          day: 'numeric',
-                                          hour: '2-digit',
-                                          minute: '2-digit'
-                                        })}
-                                      </time>
+                                      <div className="flex items-center gap-2">
+                                        <span>{article.source}</span>
+                                        <span>•</span>
+                                        <time dateTime={article.publishedAt}>
+                                          {new Date(article.publishedAt).toLocaleDateString(undefined, {
+                                            year: 'numeric',
+                                            month: 'short',
+                                            day: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                          })}
+                                        </time>
+                                      </div>
                                       <MaterialButton
                                         variant="text"
                                         size="small"
