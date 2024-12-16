@@ -86,6 +86,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             headers: {
               cookie: req.headers.cookie || '', // Forward auth cookies
               'Content-Type': 'application/json',
+              'Authorization': req.headers.authorization || '',
+              'x-debug-company-add': 'true', // Debug header to track requests from company addition
             },
           });
           
