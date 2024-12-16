@@ -50,6 +50,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (!name) {
           return res.status(400).json({ error: 'Company name is required' });
         }
+
+        // Check if company already exists for this user
+        const existingCompany = await prisma.company.findFirst({
+          where: {
+            name: { equals: name, mode: 'insensitive' },
+            userId: user.id,
+          },
+        });
+
+        if (existingCompany) {
+          return res.status(400).json({ error: 'Company already exists in your list' });
+        }
         
         const company = await prisma.company.create({
           data: {
