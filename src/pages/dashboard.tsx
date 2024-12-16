@@ -251,13 +251,24 @@ export default function Dashboard() {
                   onChange={(e) => setNewCompany(e.target.value)}
                   placeholder="Add company name..."
                   className="flex-1 h-12 text-base transition-shadow duration-200 hover:shadow-sm focus:shadow-md"
+                  disabled={addingCompany}
                 />
                 <MaterialButton 
                   type="submit"
                   size="large"
+                  disabled={addingCompany}
                 >
-                  <span className="mr-2">+</span>
-                  Add Company
+                  {addingCompany ? (
+                    <div className="flex items-center">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                      Adding...
+                    </div>
+                  ) : (
+                    <>
+                      <span className="mr-2">+</span>
+                      Add Company
+                    </>
+                  )}
                 </MaterialButton>
               </form>
 
