@@ -295,71 +295,7 @@ export default function Dashboard() {
                       isLoading={loading}
                     />
                     
-                    {/* News Articles */}
-                    <MaterialCard elevation="medium">
-                      <div className="p-6">
-                        <div className="flex flex-row items-center justify-between mb-6">
-                          <h3 className="text-2xl font-semibold">Recent News Articles</h3>
-                          <div className="text-sm text-muted-foreground">
-                            {newsData.articles.length} articles found
-                          </div>
-                        </div>
-                        <ScrollArea className="h-[600px]">
-                          <div className="grid gap-4 pr-4">
-                            {newsData.articles.map((article: any, index) => (
-                              <MaterialCard key={index} elevation="low" className="overflow-hidden">
-                                <div className="p-4">
-                                  <div className="space-y-2">
-                                    <div className="flex items-center gap-2 mb-2">
-                                      <Badge variant="secondary">{article.category}</Badge>
-                                      <Badge variant="outline">
-                                        Score: {article.relevanceScore?.toFixed(1)}
-                                      </Badge>
-                                    </div>
-                                    <a 
-                                      href={article.url} 
-                                      target="_blank" 
-                                      rel="noopener noreferrer"
-                                      className="block group"
-                                    >
-                                      <h4 className="font-semibold group-hover:text-primary transition-colors">
-                                        {article.title}
-                                      </h4>
-                                    </a>
-                                    <p className="text-muted-foreground text-sm">
-                                      {article.description}
-                                    </p>
-                                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-2">
-                                      <div className="flex items-center gap-2">
-                                        <span>{article.source}</span>
-                                        <span>•</span>
-                                        <time dateTime={article.publishedAt}>
-                                          {new Date(article.publishedAt).toLocaleDateString(undefined, {
-                                            year: 'numeric',
-                                            month: 'short',
-                                            day: 'numeric',
-                                            hour: '2-digit',
-                                            minute: '2-digit'
-                                          })}
-                                        </time>
-                                      </div>
-                                      <MaterialButton
-                                        variant="text"
-                                        size="small"
-                                        onClick={() => window.open(article.url, '_blank')}
-                                      >
-                                        Read full article
-                                        <span className="ml-1">→</span>
-                                      </MaterialButton>
-                                    </div>
-                                  </div>
-                                </div>
-                              </MaterialCard>
-                            ))}
-                          </div>
-                        </ScrollArea>
-                      </div>
-                    </MaterialCard>
+
                   </>
                 ) : null}
               </div>
