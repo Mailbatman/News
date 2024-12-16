@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
 import { MaterialButton } from "@/components/ui/material-button";
@@ -9,20 +9,11 @@ import { NewsFilters } from "@/components/NewsFilters";
 import { NewsArticle, NewsFilters as NewsFiltersType } from "@/types/news";
 import { filterArticles } from "@/util/newsCategories";
 import { Badge } from "@/components/ui/badge";
-
-interface AnalysisPoint {
-  positivePoints: string[];
-  negativePoints: string[];
-  neutralPoints: string[];
-  businessImpact: string[];
-  marketImpact: string[];
-}
+import { useNewsStream } from "@/hooks/useNewsStream";
 
 interface NewsAnalysisProps {
   company: string;
-  articles?: NewsArticle[];
-  analysis: AnalysisPoint;
-  isLoading?: boolean;
+  dateRange?: string;
 }
 
 interface AnalysisSectionProps {
