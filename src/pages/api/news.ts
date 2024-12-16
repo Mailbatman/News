@@ -36,8 +36,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   console.log('News API request received:', {
     method: req.method,
     query: req.query,
+    headers: JSON.stringify(req.headers),
     timestamp: new Date().toISOString()
   });
+
+  // Debug auth token
+  const authHeader = req.headers.cookie || '';
+  console.log('Auth header present:', !!authHeader);
 
   if (req.method !== 'GET') {
     console.error('Invalid method:', req.method);
