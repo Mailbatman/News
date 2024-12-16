@@ -23,7 +23,15 @@ interface NewsAnalysisProps {
   isLoading?: boolean;
 }
 
-export function NewsAnalysis({ company, analysis, isLoading = false }: NewsAnalysisProps) {
+export function NewsAnalysis({ company, articles = [], analysis, isLoading = false }: NewsAnalysisProps) {
+  const [filters, setFilters] = useState<NewsFiltersType>({
+    categories: [],
+    dateRange: 'week',
+    minRelevanceScore: 0,
+    searchTerm: ''
+  });
+
+  const filteredArticles = filterArticles(articles, filters);
   if ((!analysis || Object.keys(analysis).length === 0) && !isLoading) {
     return (
       <MaterialCard elevation="medium" className="p-6">
