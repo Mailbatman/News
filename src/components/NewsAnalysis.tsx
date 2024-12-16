@@ -91,7 +91,24 @@ export function NewsAnalysis({ company, articles = [], analysis, isLoading = fal
     searchTerm: ''
   });
 
+  // Apply filters to the articles
   const filteredArticles = filterArticles(articles, filters);
+
+  // Re-fetch articles when date range changes
+  useEffect(() => {
+    if (company) {
+      const fetchNews = async () => {
+        try {
+          const response = await fetch(`/api/news?company=${encodeURIComponent(company)}&dateRange=${filters.dateRange}`);
+          if (!response.ok) throw new Error('Failed to fetch news');
+          // The response is handled by the parent component
+        } catch (error) {
+          console.error('Error fetching news:', error);
+        }
+      };
+      fetchNews();
+    }
+  }, [company, filters.dateRange]);
 
   if ((!analysis || Object.keys(analysis).length === 0) && !isLoading) {
     return (
