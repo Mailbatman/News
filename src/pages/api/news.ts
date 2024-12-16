@@ -99,16 +99,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
 
+    // Process articles with categories and relevance scores
+    const processedArticles: NewsArticle[] = data.articles.map((article: any) => ({
+      title: article.title,
+      description: article.description,
+      url: article.url,
+      publishedAt: article.publishedAt,
+      source: article.source?.name || new URL(article.url).hostname.replace('www.', ''),
+      category: categorizeNews(article),
+      relevanceScore: calculateRelevanceScore(article)
+    }));
+
     // Send articles first
     res.write(`data: ${JSON.stringify({
       type: 'articles',
-      data: data.articles.map((article: any) => ({
-        title: article.title,
-        description: article.description,
-        url: article.url,
-        publishedAt: article.publishedAt,
-        source: article.source?.name || new URL(article.url).hostname.replace('www.', ''),
-      }))
+      data: processedArticles
     })}\n\n`);
 
     // Start analysis with streaming
