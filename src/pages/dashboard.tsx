@@ -287,7 +287,12 @@ export default function Dashboard() {
                 ) : newsData ? (
                   <>
                     {/* AI Analysis */}
-                    <NewsAnalysis company={selectedCompany.name} analysis={newsData.analysis} />
+                    <NewsAnalysis 
+                      company={selectedCompany.name}
+                      articles={newsData.articles}
+                      analysis={newsData.analysis}
+                      isLoading={loading}
+                    />
                     
                     {/* News Articles */}
                     <MaterialCard elevation="medium">
