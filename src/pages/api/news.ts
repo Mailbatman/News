@@ -11,6 +11,9 @@ export const config = {
 };
 
 const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
+  let lastError = null;
+  
+  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
   for (let i = 0; i < retries; i++) {
     try {
       console.log(`Attempt ${i + 1} to fetch news from:`, url.replace(/apiKey=([^&]+)/, 'apiKey=[REDACTED]'));
