@@ -41,6 +41,14 @@ export function useNewsStream(company: string, dateRange?: string) {
     const { signal } = controller;
 
     const fetchNews = async () => {
+    if (!company.trim()) {
+      setState(prev => ({
+        ...prev,
+        isLoading: false,
+        error: 'Please enter a company name'
+      }));
+      return;
+    }
       try {
         const queryParams = new URLSearchParams({
           company: company,
