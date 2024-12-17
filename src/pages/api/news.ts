@@ -51,6 +51,14 @@ const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  // Set headers for SSE and disable caching
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no'); // Disable Nginx buffering
+  
   console.log('News API request received:', {
     method: req.method,
     query: req.query,
