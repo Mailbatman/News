@@ -15,37 +15,53 @@ const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
     try {
       console.log(`Attempt ${i + 1} to fetch news from:`, url.replace(/apiKey=([^&]+)/, 'apiKey=[REDACTED]'));
       
-      const response = await fetch(url);
+      const response = await fetch(url, {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'NewsAnalyzer/1.0'
+        }
+      });
+      
       console.log('Raw response status:', response.status);
       
-      const text = await response.text(); // Get raw response text
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('News API error response:', {
+          status: response.status,
+          statusText: response.statusText,
+          body: errorText
+        });
+        
+        if (response.status === 429) {
+          throw new Error('Rate limit exceeded');
+        }
+        
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const text = await response.text();
       
       let data;
       try {
         data = JSON.parse(text);
       } catch (parseError) {
-        console.error('Failed to parse response as JSON:', parseError);
-        throw new Error(`Invalid JSON response: ${text}`);
-      }
-      
-      if (response.status === 429) {
-        console.error('Rate limit response:', data);
-        throw new Error(`Rate limit exceeded: ${JSON.stringify(data)}`);
+        console.error('Failed to parse response as JSON:', text);
+        throw new Error('Invalid JSON response from News API');
       }
       
       if (data.status === 'error') {
-        console.error('API error response:', data);
-        throw new Error(`News API error: ${data.message || JSON.stringify(data)}`);
+        throw new Error(data.message || 'News API returned an error');
       }
       
       return data;
     } catch (error) {
       console.error(`Attempt ${i + 1} failed:`, error);
       if (i === retries - 1) throw error;
-      console.log(`Waiting ${delay * (i + 1)}ms before retry...`);
       await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
     }
   }
+  
+  throw new Error('All retry attempts failed');
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
