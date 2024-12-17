@@ -6,18 +6,17 @@ const MAX_RETRIES = 3;
 const TIMEOUT_MS = 60000; // 60 seconds timeout
 const RETRY_DELAY_MS = 2000; // 2 seconds delay between retries
 
-export async function* analyzeNewsContent(content: string, company: string) {
+export async function analyzeNewsContent(content: string, company: string) {
   console.log('Starting Gemini analysis for:', company);
   if (!content.trim()) {
     console.log('No content provided for analysis');
-    yield {
+    return {
       positivePoints: ["No content available for analysis"],
       negativePoints: [],
       neutralPoints: [],
       businessImpact: [],
       marketImpact: []
     };
-    return;
   }
 
   const prompt = `You are a business news analyst. Analyze the following news content about ${company} and provide a comprehensive analysis. Focus on extracting key insights and implications.
@@ -45,11 +44,11 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
       const model = genAI.getGenerativeModel({ 
         model: "gemini-pro",
         generationConfig: {
-          temperature: 0.7, // More balanced temperature for creativity and accuracy
-          topP: 0.8, // Slightly reduced for more focused responses
-          topK: 40, // Increased for more diverse responses
-          candidateCount: 1, // Reduced to single candidate for faster processing
-          maxOutputTokens: 1024, // Standard token limit for analysis
+          temperature: 0.7,
+          topP: 0.8,
+          topK: 40,
+          candidateCount: 1,
+          maxOutputTokens: 1024,
         },
         safetySettings: [
           {
@@ -117,27 +116,7 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
           }
         });
 
-        // Yield each section separately to simulate streaming
-        const sections = [
-          { positivePoints: validatedResponse.positivePoints },
-          { negativePoints: validatedResponse.negativePoints },
-          { neutralPoints: validatedResponse.neutralPoints },
-          { businessImpact: validatedResponse.businessImpact },
-          { marketImpact: validatedResponse.marketImpact }
-        ];
-
-        for (const section of sections) {
-          yield {
-            ...defaultStructure,
-            ...section
-          };
-          // Add a small delay to simulate streaming
-          await new Promise(resolve => setTimeout(resolve, 500));
-        }
-
-        // Finally yield the complete response
-        yield validatedResponse;
-        return; // Success, exit the retry loop
+        return validatedResponse;
 
       } catch (parseError) {
         console.error('Error parsing Gemini response:', text);
@@ -150,18 +129,26 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
 
       if (retryCount === MAX_RETRIES) {
         console.error('All retry attempts failed');
-        yield {
+        return {
           positivePoints: ["Analysis failed after multiple attempts. Please try again later."],
           negativePoints: [],
           neutralPoints: [],
           businessImpact: [],
           marketImpact: []
         };
-        return;
       }
 
       // Wait before retrying
       await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
     }
   }
+
+  // This should never be reached due to the retry logic above
+  return {
+    positivePoints: ["Analysis failed unexpectedly. Please try again later."],
+    negativePoints: [],
+    neutralPoints: [],
+    businessImpact: [],
+    marketImpact: []
+  };
 }
