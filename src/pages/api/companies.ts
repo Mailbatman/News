@@ -88,15 +88,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           },
         });
         
-        // Send the companies as SSE
-        res.write(`data: ${JSON.stringify(companies)}\n\n`);
-        res.end();
+        return res.status(200).json(companies);
       } catch (error: any) {
         console.error('Error fetching companies:', error);
-        res.write(`data: ${JSON.stringify({ error: 'Failed to fetch companies', details: error.message })}\n\n`);
-        res.end();
+        return res.status(500).json({ 
+          error: 'Failed to fetch companies', 
+          details: error.message 
+        });
       }
-      return;
     }
 
     if (req.method === 'POST') {
