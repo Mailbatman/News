@@ -45,53 +45,32 @@ export default function Dashboard() {
     fetchCompanies();
   }, [user]);
 
-  const fetchCompanies = () => {
+  const fetchCompanies = async () => {
     try {
-      const eventSource = new EventSource('/api/companies');
-      
-      eventSource.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (Array.isArray(data)) {
-            const sortedCompanies = data.sort((a: Company, b: Company) => 
-              a.name.localeCompare(b.name)
-            );
-            setCompanies(sortedCompanies);
-          } else if (data.error) {
-            console.error('Server error:', data.error);
-            toast({
-              variant: "destructive",
-              title: "Error",
-              description: data.error,
-            });
-          }
-          eventSource.close();
-        } catch (parseError) {
-          console.error('Error parsing SSE data:', parseError);
-          toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Failed to process server response",
-          });
-          eventSource.close();
-        }
-      };
+      const response = await fetch('/api/companies', {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+        },
+      });
 
-      eventSource.onerror = (error) => {
-        console.error('EventSource error:', error);
-        eventSource.close();
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to fetch companies",
-        });
-      };
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (Array.isArray(data)) {
+        const sortedCompanies = data.sort((a: Company, b: Company) => 
+          a.name.localeCompare(b.name)
+        );
+        setCompanies(sortedCompanies);
+      }
     } catch (error) {
-      console.error('Error setting up companies stream:', error);
+      console.error('Error fetching companies:', error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to connect to server",
+        description: "Failed to fetch companies",
       });
     }
   };
