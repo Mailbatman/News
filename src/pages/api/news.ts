@@ -17,10 +17,8 @@ const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
       
       const response = await fetch(url);
       console.log('Raw response status:', response.status);
-      console.log('Raw response headers:', JSON.stringify(Object.fromEntries(response.headers.entries())));
       
       const text = await response.text(); // Get raw response text
-      console.log('Raw response body:', text);
       
       let data;
       try {
@@ -51,18 +49,14 @@ const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  // Set headers for SSE and disable caching
-  res.setHeader('Content-Type', 'text/event-stream');
+  // Set cache control headers
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
-  res.setHeader('Connection', 'keep-alive');
-  res.setHeader('X-Accel-Buffering', 'no'); // Disable Nginx buffering
   
   console.log('News API request received:', {
     method: req.method,
     query: req.query,
-    headers: req.headers,
     timestamp: new Date().toISOString()
   });
 
@@ -133,12 +127,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Process articles with categories and relevance scores
     const processedArticles: NewsArticle[] = data.articles.map((article: any) => {
-      console.log('Processing article:', {
-        title: article.title,
-        url: article.url,
-        source: article.source?.name
-      });
-      
       return {
         title: article.title || '',
         description: article.description || '',
@@ -163,8 +151,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .filter((content: string) => content.length > 0)
       .join('\n\n');
 
-    console.log('Articles content length:', articlesContent.length);
-
     if (!articlesContent) {
       return res.status(200).json({ 
         articles: processedArticles,
@@ -178,40 +164,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    // Set up streaming response
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-
-    // Send articles first
-    res.write(`data: ${JSON.stringify({
-      type: 'articles',
-      data: processedArticles
-    })}\n\n`);
-
-    // Start analysis with streaming
-    console.log('Starting streaming analysis for:', searchQuery);
-    const analysisGenerator = analyzeNewsContent(articlesContent, searchQuery);
+    // Perform analysis
+    const analysis = await analyzeNewsContent(articlesContent, searchQuery).next();
     
-    for await (const analysisUpdate of analysisGenerator) {
-      console.log('Analysis update:', analysisUpdate);
-      res.write(`data: ${JSON.stringify({
-        type: 'analysis',
-        data: analysisUpdate
-      })}\n\n`);
-    }
-
-    res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
-    res.end();
+    // Return complete response
+    return res.status(200).json({
+      articles: processedArticles,
+      analysis: analysis.value
+    });
 
   } catch (error: any) {
-    console.error('Detailed error:', {
+    console.error('API Error:', {
       message: error.message,
       stack: error.stack,
-      cause: error.cause,
     });
-    
-    // Let the error propagate to see the full stack trace
-    throw error;
+    return res.status(500).json({ 
+      error: 'Internal server error', 
+      message: error.message 
+    });
   }
 }
