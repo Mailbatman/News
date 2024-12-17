@@ -74,7 +74,20 @@ const AnalysisSection = ({
   </MaterialCard>
 );
 
-export function NewsAnalysis({ company, articles = [], analysis, isLoading = false }: NewsAnalysisProps) {
+export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
+  const { articles, analysis, isLoading, error } = useNewsStream(company, dateRange);
+
+  if (error) {
+    return (
+      <MaterialCard elevation="medium" className="p-6">
+        <Alert>
+          <AlertDescription>
+            {error}
+          </AlertDescription>
+        </Alert>
+      </MaterialCard>
+    );
+  }
   const [filters, setFilters] = useState<NewsFiltersType>({
     categories: [],
     searchTerm: ''
