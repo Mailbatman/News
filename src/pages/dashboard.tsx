@@ -194,67 +194,28 @@ export default function Dashboard() {
     setNewsData(null);
 
     try {
-      const eventSource = new EventSource(`/api/news?company=${encodeURIComponent(company.name)}`);
-      let currentAnalysis = {
-        positivePoints: [],
-        negativePoints: [],
-        neutralPoints: [],
-        businessImpact: [],
-        marketImpact: []
-      };
-      let articles = [];
+      const response = await fetch(`/api/news?company=${encodeURIComponent(company.name)}`, {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+        },
+      });
 
-      eventSource.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        
-        if (data.type === 'articles') {
-          articles = data.data;
-          setNewsData(prev => ({
-            ...prev,
-            articles: data.data
-          }));
-        } else if (data.type === 'analysis') {
-          currentAnalysis = {
-            ...currentAnalysis,
-            ...data.data
-          };
-          setNewsData(prev => ({
-            ...prev,
-            articles,
-            analysis: currentAnalysis
-          }));
-        } else if (data.type === 'done') {
-          eventSource.close();
-          setLoading(false);
-        } else if (data.type === 'error') {
-          toast({
-            variant: "destructive",
-            title: "Error",
-            description: data.error || "An error occurred during analysis",
-          });
-          eventSource.close();
-          setLoading(false);
-        }
-      };
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
-      eventSource.onerror = (error) => {
-        console.error('EventSource error:', error);
-        eventSource.close();
-        setLoading(false);
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: "Failed to fetch news updates",
-        });
-      };
+      const data = await response.json();
+      setNewsData(data);
     } catch (error) {
-      console.error('Error setting up news stream:', error);
-      setLoading(false);
+      console.error('Error fetching news:', error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to fetch news",
+        description: "Failed to fetch news updates",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
