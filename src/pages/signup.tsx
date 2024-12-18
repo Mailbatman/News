@@ -210,7 +210,6 @@ const SignUpPage = () => {
               type="submit"
               fullWidth
               disabled={isLoading || initializing || !formik.values.email || !formik.values.password || !formik.isValid}
-              onClick={handleSignUp}
             >
               Sign Up
             </MaterialButton>
