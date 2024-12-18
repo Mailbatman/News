@@ -170,7 +170,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     return res.status(200).json({
       articles: processedArticles,
-      analysis: analysis.value
+      analysis: analysis.value,
+      timestamp: Date.now()
     });
 
   } catch (error: any) {
