@@ -29,6 +29,7 @@ interface NewsAnalysisData {
     businessImpact: string[];
     marketImpact: string[];
   };
+  timestamp: number;
 }
 
 export default function Dashboard() {
