@@ -32,8 +32,19 @@ export function useNewsStream(company: string, dateRange?: string) {
     error: null,
   });
 
+  // Cache state to avoid unnecessary fetches
+  const [lastFetchKey, setLastFetchKey] = useState<string>('');
+
   useEffect(() => {
     if (!company) return;
+
+    // Create a cache key from the company and dateRange
+    const cacheKey = `${company}-${dateRange || ''}`;
+
+    // If we already fetched this data, don't fetch again
+    if (cacheKey === lastFetchKey && state.articles.length > 0) {
+      return;
+    }
 
     setState(prev => ({ ...prev, isLoading: true, error: null }));
     
@@ -41,14 +52,14 @@ export function useNewsStream(company: string, dateRange?: string) {
     const { signal } = controller;
 
     const fetchNews = async () => {
-    if (!company.trim()) {
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: 'Please enter a company name'
-      }));
-      return;
-    }
+      if (!company.trim()) {
+        setState(prev => ({
+          ...prev,
+          isLoading: false,
+          error: 'Please enter a company name'
+        }));
+        return;
+      }
       try {
         const queryParams = new URLSearchParams({
           company: company,
@@ -75,6 +86,9 @@ export function useNewsStream(company: string, dateRange?: string) {
           isLoading: false,
           error: null,
         });
+
+        // Update the last fetch key
+        setLastFetchKey(cacheKey);
       } catch (error: any) {
         if (error.name === 'AbortError') {
           return; // Request was aborted, ignore
