@@ -2,7 +2,7 @@ import { useContext, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { AuthContext } from '@/contexts/AuthContext';
 
-const publicRoutes = ['/', '/login', '/signup', '/forgot-password', '/magic-link-login'];
+const publicRoutes = ['/', '/login', '/signup', '/forgot-password', '/magic-link-login', '/reset-password', '/auth/callback'];
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, initializing } = useContext(AuthContext);
@@ -12,17 +12,24 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
     if (!initializing && !user && !publicRoutes.includes(router.pathname)) {
       router.push('/login');
     }
-  }, [user, initializing, router]);
+  }, [user, initializing, router.pathname]);
 
+  // Show loading state while checking authentication
   if (initializing) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900 dark:border-gray-100"></div>
       </div>
     );
   }
 
-  if (!user && !publicRoutes.includes(router.pathname)) {
+  // Allow access to public routes regardless of authentication status
+  if (publicRoutes.includes(router.pathname)) {
+    return <>{children}</>;
+  }
+
+  // For protected routes, only render if user is authenticated
+  if (!user) {
     return null;
   }
 
