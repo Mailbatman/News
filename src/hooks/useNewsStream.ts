@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NewsArticle } from '@/types/news';
+import { useNewsCache } from './useNewsCache';
 
 interface AnalysisPoint {
   positivePoints: string[];
@@ -14,6 +15,7 @@ interface NewsStreamState {
   analysis: AnalysisPoint;
   isLoading: boolean;
   error: string | null;
+  isStale?: boolean;
 }
 
 const initialAnalysis: AnalysisPoint = {
@@ -25,6 +27,7 @@ const initialAnalysis: AnalysisPoint = {
 };
 
 export function useNewsStream(company: string, dateRange?: string) {
+  const { getCachedNews, setCachedNews, setRevalidating } = useNewsCache();
   const [state, setState] = useState<NewsStreamState>({
     articles: [],
     analysis: initialAnalysis,
@@ -32,76 +35,97 @@ export function useNewsStream(company: string, dateRange?: string) {
     error: null,
   });
 
-  // Cache state to avoid unnecessary fetches
-  const [lastFetchKey, setLastFetchKey] = useState<string>('');
+  // Function to fetch fresh data
+  const fetchFreshData = async (signal: AbortSignal) => {
+    if (!company.trim()) {
+      setState(prev => ({
+        ...prev,
+        isLoading: false,
+        error: 'Please enter a company name'
+      }));
+      return;
+    }
+
+    try {
+      const queryParams = new URLSearchParams({
+        company: company,
+        ...(dateRange && { dateRange }),
+      });
+
+      const response = await fetch(`/api/news?${queryParams}`, {
+        signal,
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      
+      // Update cache with fresh data
+      setCachedNews(company, {
+        articles: data.articles,
+        analysis: data.analysis,
+      });
+
+      setState({
+        articles: data.articles,
+        analysis: data.analysis,
+        isLoading: false,
+        error: null,
+        isStale: false,
+      });
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
+        return; // Request was aborted, ignore
+      }
+      setState(prev => ({
+        ...prev,
+        error: error.message,
+        isLoading: false,
+      }));
+    } finally {
+      setRevalidating(company, false);
+    }
+  };
 
   useEffect(() => {
     if (!company) return;
 
-    // Create a cache key from the company and dateRange
-    const cacheKey = `${company}-${dateRange || ''}`;
-
-    // If we already fetched this data, don't fetch again
-    if (cacheKey === lastFetchKey && state.articles.length > 0) {
-      return;
-    }
-
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
     const controller = new AbortController();
     const { signal } = controller;
 
-    const fetchNews = async () => {
-      if (!company.trim()) {
-        setState(prev => ({
-          ...prev,
-          isLoading: false,
-          error: 'Please enter a company name'
-        }));
-        return;
-      }
-      try {
-        const queryParams = new URLSearchParams({
-          company: company,
-          ...(dateRange && { dateRange }),
-        });
+    const loadData = async () => {
+      // Try to get data from cache
+      const { data: cachedData, isStale } = getCachedNews(company);
 
-        const response = await fetch(`/api/news?${queryParams}`, {
-          signal,
-          headers: {
-            'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-            'Pragma': 'no-cache',
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        
+      if (cachedData) {
+        // Immediately return cached data
         setState({
-          articles: data.articles,
-          analysis: data.analysis,
+          articles: cachedData.articles,
+          analysis: cachedData.analysis,
           isLoading: false,
           error: null,
+          isStale,
         });
 
-        // Update the last fetch key
-        setLastFetchKey(cacheKey);
-      } catch (error: any) {
-        if (error.name === 'AbortError') {
-          return; // Request was aborted, ignore
+        // If data is stale, revalidate in the background
+        if (isStale && !cachedData.isRevalidating) {
+          setRevalidating(company, true);
+          fetchFreshData(signal);
         }
-        setState(prev => ({
-          ...prev,
-          error: error.message,
-          isLoading: false,
-        }));
+      } else {
+        // No cache available, fetch fresh data
+        setState(prev => ({ ...prev, isLoading: true, error: null }));
+        await fetchFreshData(signal);
       }
     };
 
-    fetchNews();
+    loadData();
 
     return () => {
       controller.abort();
