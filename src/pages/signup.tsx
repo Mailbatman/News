@@ -24,15 +24,15 @@ const SignUpPage = () => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const { email, password } = formik.values;
-      await signUp(email, password);
+      const { email, password, name } = formik.values;
+      await signUp(email, password, name);
       router.push('/login');
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
       toast({
         variant: "destructive",
         title: "Sign up failed",
-        description: "Please try again.",
+        description: error?.message || "Please try again.",
       });
     } finally {
       setIsLoading(false);
