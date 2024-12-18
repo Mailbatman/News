@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNewsCache } from '@/hooks/useNewsCache';
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
