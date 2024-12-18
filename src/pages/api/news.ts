@@ -7,25 +7,40 @@ import { NewsArticle } from '@/types/news';
 export const config = {
   api: {
     responseLimit: false,
+    bodyParser: {
+      sizeLimit: '10mb',
+    },
   },
+};
+
+const fetchWithTimeout = async (url: string, timeout = 15000) => {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeout);
+
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'NewsAnalyzer/1.0'
+      }
+    });
+    clearTimeout(id);
+    return response;
+  } catch (error) {
+    clearTimeout(id);
+    throw error;
+  }
 };
 
 const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
   let lastError = null;
   
-  const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
   for (let i = 0; i < retries; i++) {
     try {
-      console.log(`Attempt ${i + 1} to fetch news from:`, url.replace(/apiKey=([^&]+)/, 'apiKey=[REDACTED]'));
+      console.log(`Attempt ${i + 1} to fetch news`);
       
-      const response = await fetch(url, {
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'NewsAnalyzer/1.0'
-        }
-      });
-      
-      console.log('Raw response status:', response.status);
+      const response = await fetchWithTimeout(url);
       
       if (!response.ok) {
         const errorText = await response.text();
@@ -44,27 +59,22 @@ const fetchWithRetry = async (url: string, retries = 3, delay = 1000) => {
       
       const text = await response.text();
       
-      let data;
       try {
-        data = JSON.parse(text);
+        return JSON.parse(text);
       } catch (parseError) {
         console.error('Failed to parse response as JSON:', text);
         throw new Error('Invalid JSON response from News API');
       }
-      
-      if (data.status === 'error') {
-        throw new Error(data.message || 'News API returned an error');
-      }
-      
-      return data;
     } catch (error) {
       console.error(`Attempt ${i + 1} failed:`, error);
-      if (i === retries - 1) throw error;
-      await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
+      lastError = error;
+      if (i < retries - 1) {
+        await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
+      }
     }
   }
   
-  throw new Error('All retry attempts failed');
+  throw lastError || new Error('All retry attempts failed');
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -73,12 +83,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
   
-  console.log('News API request received:', {
-    method: req.method,
-    query: req.query,
-    timestamp: new Date().toISOString()
-  });
-
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -86,13 +90,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const supabase = createClient(req, res);
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-  if (authError) {
-    console.error('Auth error:', authError);
-    return res.status(401).json({ error: 'Authentication error', details: authError });
-  }
-
-  if (!user) {
-    return res.status(401).json({ error: 'No user found' });
+  if (authError || !user) {
+    return res.status(401).json({ error: 'Authentication required' });
   }
 
   const { company } = req.query;
@@ -119,17 +118,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .replace(/\s+/g, ' ')     // normalize spaces
       .trim();
       
-    console.log('Prepared search query:', searchQuery);
-      
     const newsApiUrl = `https://newsapi.org/v2/everything?q="${encodeURIComponent(searchQuery)}"&language=en&from=${fromDate}&sortBy=publishedAt&pageSize=10&excludeDomains=indiatimes.com,globenewswire.com,etfdailynews.com&apiKey=${process.env.GOOGLE_NEWS_API_KEY}`;
     
     const data = await fetchWithRetry(newsApiUrl);
-
-    console.log('News API Response:', {
-      status: data.status,
-      totalResults: data.totalResults,
-      articlesCount: data.articles?.length
-    });
 
     if (!data.articles || data.articles.length === 0) {
       return res.status(200).json({ 
@@ -145,30 +136,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Process articles with categories and relevance scores
-    const processedArticles: NewsArticle[] = data.articles.map((article: any) => {
-      return {
-        title: article.title || '',
-        description: article.description || '',
-        url: article.url || '',
-        publishedAt: article.publishedAt || new Date().toISOString(),
-        source: article.source?.name || new URL(article.url).hostname.replace('www.', ''),
-        category: categorizeNews(article),
-        relevanceScore: calculateRelevanceScore(article)
-      };
-    });
+    const processedArticles: NewsArticle[] = data.articles.map((article: any) => ({
+      title: article.title || '',
+      description: article.description || '',
+      url: article.url || '',
+      publishedAt: article.publishedAt || new Date().toISOString(),
+      source: article.source?.name || new URL(article.url).hostname.replace('www.', ''),
+      category: categorizeNews(article),
+      relevanceScore: calculateRelevanceScore(article)
+    }));
 
     // Prepare content for analysis
-    const articlesContent = data.articles
-      .map((article: any) => {
-        const content = [
-          article.title,
-          article.description,
-          article.content
-        ].filter(Boolean).join('\n');
-        return content.trim();
-      })
-      .filter((content: string) => content.length > 0)
-      .join('\n\n');
+    const articlesContent = processedArticles
+      .map(article => `${article.title}\n${article.description}`)
+      .join('\n\n')
+      .slice(0, 5000); // Limit content length for analysis
 
     if (!articlesContent) {
       return res.status(200).json({ 
@@ -186,7 +168,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Perform analysis
     const analysis = await analyzeNewsContent(articlesContent, searchQuery).next();
     
-    // Return complete response
     return res.status(200).json({
       articles: processedArticles,
       analysis: analysis.value
@@ -197,9 +178,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       message: error.message,
       stack: error.stack,
     });
+    
+    // Return appropriate error response
+    if (error.message.includes('Rate limit')) {
+      return res.status(429).json({ 
+        error: 'Too many requests',
+        message: 'Please try again later'
+      });
+    }
+    
     return res.status(500).json({ 
       error: 'Internal server error', 
-      message: error.message 
+      message: 'Failed to fetch or process news data'
     });
   }
 }
