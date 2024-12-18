@@ -174,6 +174,16 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     <div className="space-y-6">
       {/* Analysis */}
       <MaterialCard elevation="medium" className="p-6">
+        {isStale && (
+          <div className="mb-4">
+            <Alert>
+              <AlertDescription className="flex items-center gap-2">
+                <span className="animate-pulse">⟳</span>
+                Refreshing data in the background...
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
         <div className="space-y-6">
           {/* Summarized News */}
           <div>
