@@ -168,9 +168,19 @@ export default function Dashboard() {
     }
   };
 
+  const { getCachedNews, setCachedNews } = useNewsCache();
+
   const fetchNews = async (company: Company) => {
-    setLoading(true);
     setSelectedCompany(company);
+
+    // Check cache first
+    const cachedData = getCachedNews(company.name);
+    if (cachedData) {
+      setNewsData(cachedData);
+      return;
+    }
+
+    setLoading(true);
     setNewsData(null);
 
     try {
@@ -186,6 +196,7 @@ export default function Dashboard() {
       }
 
       const data = await response.json();
+      setCachedNews(company.name, data);
       setNewsData(data);
     } catch (error) {
       console.error('Error fetching news:', error);
