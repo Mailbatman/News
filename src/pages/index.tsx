@@ -11,12 +11,6 @@ const fadeIn = {
   transition: { duration: 0.5 }
 };
 
-const stats = [
-  { label: "Active Users", value: "10,000+" },
-  { label: "Companies Tracked", value: "1,000+" },
-  { label: "Daily News Analysis", value: "50,000+" },
-];
-
 export default function Home() {
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
@@ -44,9 +38,6 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="inline-block mb-4 px-4 py-1 bg-primary/10 rounded-full text-primary text-sm font-medium">
-              Revolutionizing Business Intelligence
-            </div>
             <h1 className="text-4xl font-bold tracking-tight sm:text-6xl bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent">
               Smart Business News Analysis
             </h1>
@@ -59,7 +50,7 @@ export default function Home() {
                 onClick={() => handleAuthClick("signup")}
                 className="w-full md:w-auto relative overflow-hidden group"
               >
-                <span className="relative z-10">Start Free Trial</span>
+                <span className="relative z-10">Get Started</span>
                 <div className="absolute inset-0 bg-primary-foreground/10 transform translate-y-full group-hover:translate-y-0 transition-transform duration-200" />
               </Button>
               <Button
@@ -88,12 +79,9 @@ export default function Home() {
             <motion.div variants={fadeIn}>
               <Card className="relative overflow-hidden group h-full transform transition-transform duration-200 hover:scale-[1.02]">
                 <CardHeader>
-                  <div className="mb-4 relative">
-                    <div className="absolute inset-0 bg-primary/10 rounded-full" />
-                    <svg className="w-8 h-8 text-primary relative" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
+                  <svg className="w-8 h-8 text-primary mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
                   <CardTitle>Real-time Tracking</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -108,12 +96,9 @@ export default function Home() {
             <motion.div variants={fadeIn}>
               <Card className="relative overflow-hidden group h-full transform transition-transform duration-200 hover:scale-[1.02]">
                 <CardHeader>
-                  <div className="mb-4 relative">
-                    <div className="absolute inset-0 bg-primary/10 rounded-full" />
-                    <svg className="w-8 h-8 text-primary relative" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                  </div>
+                  <svg className="w-8 h-8 text-primary mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
                   <CardTitle>AI-Powered Analysis</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -128,12 +113,9 @@ export default function Home() {
             <motion.div variants={fadeIn}>
               <Card className="relative overflow-hidden group h-full transform transition-transform duration-200 hover:scale-[1.02]">
                 <CardHeader>
-                  <div className="mb-4 relative">
-                    <div className="absolute inset-0 bg-primary/10 rounded-full" />
-                    <svg className="w-8 h-8 text-primary relative" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                  </div>
+                  <svg className="w-8 h-8 text-primary mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
                   <CardTitle>Smart Insights</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -144,22 +126,6 @@ export default function Home() {
                 <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               </Card>
             </motion.div>
-          </motion.div>
-
-          <motion.div 
-            className="grid md:grid-cols-3 gap-8 mb-20"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-          >
-            {stats.map((stat, index) => (
-              <Card key={index} className="text-center p-6 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
-                <CardContent>
-                  <div className="text-3xl font-bold text-primary mb-2">{stat.value}</div>
-                  <div className="text-muted-foreground">{stat.label}</div>
-                </CardContent>
-              </Card>
-            ))}
           </motion.div>
 
           <motion.div
