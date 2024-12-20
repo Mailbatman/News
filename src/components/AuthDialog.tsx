@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/AuthContext";
-import GoogleButton from "./GoogleButton";
 import { useToast } from "@/components/ui/use-toast";
+import { Loader2 } from "lucide-react";
 
 interface AuthDialogProps {
   isOpen: boolean;
@@ -19,6 +19,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const { signIn, signUp } = useAuth();
   const { toast } = useToast();
 
@@ -34,11 +35,30 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
       setPassword("");
       setName("");
       setConfirmPassword("");
+      setIsLoading(false);
     }
   }, [isOpen]);
 
+  const validatePassword = (password: string) => {
+    if (password.length < 6) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Password",
+        description: "Password must be at least 6 characters long",
+      });
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!validatePassword(password)) {
+      return;
+    }
+
+    setIsLoading(true);
     try {
       if (mode === "login") {
         await signIn(email, password);
@@ -57,6 +77,23 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
       }
     } catch (error) {
       console.error("Auth error:", error);
+      toast({
+        variant: "destructive",
+        title: "Authentication Error",
+        description: "An error occurred during authentication. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const form = e.currentTarget.closest('form');
+      if (form) {
+        form.requestSubmit();
+      }
     }
   };
 
@@ -96,6 +133,8 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
+                  autoFocus={mode === "signup"}
+                  onKeyDown={handleKeyDown}
                 />
               </div>
             )}
@@ -108,6 +147,8 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                autoFocus={mode === "login"}
+                onKeyDown={handleKeyDown}
               />
             </div>
             <div className="space-y-2">
@@ -115,10 +156,12 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
               <Input
                 id="password"
                 type="password"
-                placeholder="Enter your password"
+                placeholder="Enter your password (min. 6 characters)"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                minLength={6}
+                onKeyDown={handleKeyDown}
               />
             </div>
             {mode === "signup" && (
@@ -131,26 +174,25 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
+                  minLength={6}
+                  onKeyDown={handleKeyDown}
                 />
               </div>
             )}
             <Button 
               type="submit" 
               className={`w-full ${mode === 'login' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-green-600 hover:bg-green-700'}`}
+              disabled={isLoading}
             >
-              {mode === "login" ? "Sign In" : "Sign Up"}
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {mode === "login" ? "Signing In..." : "Creating Account..."}
+                </>
+              ) : (
+                mode === "login" ? "Sign In" : "Sign Up"
+              )}
             </Button>
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">
-                  Or continue with
-                </span>
-              </div>
-            </div>
-            <GoogleButton className="w-full" />
             <div className="text-center text-sm">
               {mode === "login" ? (
                 <p>
@@ -159,6 +201,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                     variant="link"
                     className="p-0 h-auto font-normal text-green-600"
                     onClick={() => setMode("signup")}
+                    type="button"
                   >
                     Sign up
                   </Button>
@@ -170,6 +213,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                     variant="link"
                     className="p-0 h-auto font-normal text-blue-600"
                     onClick={() => setMode("login")}
+                    type="button"
                   >
                     Sign in
                   </Button>
