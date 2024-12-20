@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next'
 import prisma from '@/lib/prisma'
+import { createClient } from '@/util/supabase/api'
 
 export default async function handler(
   req: NextApiRequest,
@@ -12,6 +13,9 @@ export default async function handler(
   const email = 'mail.batman@pm.me'
 
   try {
+    // Initialize Supabase client
+    const supabase = createClient(req, res)
+
     // First delete all related companies
     await prisma.company.deleteMany({
       where: {
@@ -21,12 +25,26 @@ export default async function handler(
       }
     })
 
-    // Then delete the user
+    // Delete the user from Prisma
     await prisma.user.deleteMany({
       where: {
         email: email
       }
     })
+
+    // Force delete the user from Supabase Auth
+    const { data: userData, error: userError } = await supabase.auth.admin.listUsers()
+    if (userError) {
+      console.error('Error listing users:', userError)
+    } else {
+      const userToDelete = userData.users.find(user => user.email === email)
+      if (userToDelete) {
+        const { error: deleteError } = await supabase.auth.admin.deleteUser(userToDelete.id)
+        if (deleteError) {
+          console.error('Error deleting user from Supabase:', deleteError)
+        }
+      }
+    }
 
     return res.status(200).json({ message: 'User data cleaned up successfully' })
   } catch (error) {
