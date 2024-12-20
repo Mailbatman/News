@@ -4,12 +4,10 @@ import * as Yup from 'yup';
 import { useRouter } from 'next/navigation';
 import { AuthContext } from '@/contexts/AuthContext';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import GoogleButton from '@/components/GoogleButton';
 import Logo from '@/components/Logo';
 import { useToast } from "@/components/ui/use-toast";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { MaterialCard } from '@/components/ui/material-card';
 import { MaterialButton } from '@/components/ui/material-button';
 
@@ -44,7 +42,7 @@ const SignUpPage = () => {
     email: Yup.string().required("Email is required").email("Email is invalid"),
     password: Yup.string()
       .required("Password is required")
-      .min(4, "Must be at least 4 characters")
+      .min(6, "Password must be at least 6 characters")
       .max(40, "Must not exceed 40 characters"),
     confirmPassword: Yup.string()
       .required("Please confirm your password")
@@ -83,7 +81,6 @@ const SignUpPage = () => {
           
           <form onSubmit={handleSignUp} className="space-y-6">
             <div className="space-y-4">
-              <GoogleButton />
               <MaterialButton
                 variant="outlined"
                 fullWidth
@@ -94,12 +91,6 @@ const SignUpPage = () => {
               >
                 Continue with Magic Link
               </MaterialButton>
-            </div>
-
-            <div className="flex items-center w-full">
-              <Separator className="flex-1" />
-              <span className="mx-4 text-muted-foreground text-sm font-semibold whitespace-nowrap">or</span>
-              <Separator className="flex-1" />
             </div>
 
             <div className="space-y-4">
@@ -117,6 +108,7 @@ const SignUpPage = () => {
                     onChange={formik.handleChange}
                     onBlur={formik.handleBlur}
                     className="transition-shadow duration-200 hover:shadow-sm focus:shadow-md"
+                    autoFocus
                   />
                   {formik.touched.name && formik.errors.name && (
                     <p className="text-destructive text-xs">{formik.errors.name}</p>
@@ -147,11 +139,12 @@ const SignUpPage = () => {
                       id="password"
                       name="password"
                       type={showPw ? 'text' : 'password'}
-                      placeholder="Enter your password"
+                      placeholder="Enter your password (min. 6 characters)"
                       value={formik.values.password}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       className="transition-shadow duration-200 hover:shadow-sm focus:shadow-md"
+                      minLength={6}
                     />
                     <MaterialButton
                       type="button"
@@ -183,6 +176,7 @@ const SignUpPage = () => {
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       className="transition-shadow duration-200 hover:shadow-sm focus:shadow-md"
+                      minLength={6}
                     />
                   </div>
                   {formik.touched.confirmPassword && formik.errors.confirmPassword && (
@@ -211,7 +205,17 @@ const SignUpPage = () => {
               fullWidth
               disabled={isLoading || initializing || !formik.values.email || !formik.values.password || !formik.isValid}
             >
-              Sign Up
+              {isLoading ? (
+                <span className="flex items-center gap-2">
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  Creating Account...
+                </span>
+              ) : (
+                "Sign Up"
+              )}
             </MaterialButton>
           </form>
         </MaterialCard>
