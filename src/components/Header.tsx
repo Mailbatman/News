@@ -14,7 +14,7 @@ const Header = () => {
       signOut();
       router.push('/');
     } else {
-      router.push(user ? "/dashboard" : "/login");
+      router.push(user ? "/dashboard" : "/signup");
     }
   };
 
