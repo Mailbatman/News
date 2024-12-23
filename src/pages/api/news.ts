@@ -13,6 +13,14 @@ export const config = {
   },
 };
 
+// Test function to make a sample API call
+const makeTestCall = async () => {
+  const testQuery = "Apple Inc";
+  const testDateRange = "week";
+  console.log("\n=== MAKING TEST API CALL ===\n");
+  return await fetchNewsApiAi(testQuery, testDateRange);
+};
+
 const fetchNewsApiAi = async (query: string, dateRange: string) => {
   const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
   const fromDate = new Date();
