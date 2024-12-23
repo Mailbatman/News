@@ -80,11 +80,30 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   if (error) {
     return (
       <MaterialCard elevation="medium" className="p-6">
-        <Alert>
+        <Alert variant="destructive">
           <AlertDescription>
-            {error}
+            {error}. Please try refreshing the page or try again later.
           </AlertDescription>
         </Alert>
+      </MaterialCard>
+    );
+  }
+
+  if (isLoading && !articles?.length) {
+    return (
+      <MaterialCard elevation="medium" className="p-6">
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-1/3" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-[90%]" />
+                <Skeleton className="h-4 w-[80%]" />
+              </div>
+            ))}
+          </div>
+        </div>
       </MaterialCard>
     );
   }
