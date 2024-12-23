@@ -122,13 +122,13 @@ export default function App({ Component, pageProps }: AppProps) {
   }
 
   return (
-    <div className="min-h-screen">
-      <AuthProvider>
+    <AuthProvider>
+      <div className="min-h-screen">
         <ProtectedRoute>
           <Component {...pageProps} />
         </ProtectedRoute>
-        <Toaster />
-      </AuthProvider>
-    </div>
+      </div>
+      <Toaster />
+    </AuthProvider>
   )
 }
