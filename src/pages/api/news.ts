@@ -24,6 +24,7 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
         "$and": [
           {
             "keyword": query,
+            "keywordLoc": "title,body"
           },
           {
             "lang": "eng"
@@ -33,18 +34,23 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
     },
     resultType: "articles",
     articlesSortBy: "date",
-    articlesCount: 10,
+    articlesCount: 20,
     articlesSortByAsc: false,
     articlesArticleBodyLen: -1,
-    articleHasImage: false,
+    articleHasImage: true,
     dateStart: fromDate.toISOString().split('T')[0],
     apiKey: process.env.NEWSAPI_AI_KEY,
+    dataType: ["news", "pr"],
+    includeArticleCategories: true,
+    includeArticleLocation: true,
+    includeArticleSentiment: true
   };
 
-  const response = await fetch('http://eventregistry.org/api/v1/article/getArticles', {
+  const response = await fetch('https://eventregistry.org/api/v1/article/getArticles', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'Accept': 'application/json',
     },
     body: JSON.stringify(params),
   });
