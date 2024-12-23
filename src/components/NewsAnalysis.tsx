@@ -76,6 +76,10 @@ const AnalysisSection = ({
 
 export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   const { articles, analysis, isLoading, error, isStale } = useNewsStream(company, dateRange);
+  const [filters, setFilters] = useState<NewsFiltersType>({
+    categories: [],
+    searchTerm: ''
+  });
 
   if (error) {
     return (
