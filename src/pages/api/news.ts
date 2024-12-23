@@ -105,6 +105,33 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  // For test purposes, log the environment variable (partially)
+  const apiKeyPreview = process.env.NEWSAPI_AI_KEY ? 
+    `${process.env.NEWSAPI_AI_KEY.substring(0, 4)}...${process.env.NEWSAPI_AI_KEY.substring(process.env.NEWSAPI_AI_KEY.length - 4)}` : 
+    'not set';
+  console.log('\nAPI Key Preview:', apiKeyPreview);
+  
+  // Make a test call if test=true is in the query parameters
+  if (req.query.test === 'true') {
+    try {
+      console.log('\n=== STARTING TEST CALL ===\n');
+      const testResult = await makeTestCall();
+      return res.status(200).json({
+        testParameters: {
+          query: "Apple Inc",
+          dateRange: "week",
+          apiKeyPresent: !!process.env.NEWSAPI_AI_KEY
+        },
+        testResponse: testResult
+      });
+    } catch (error: any) {
+      console.error('\n=== TEST CALL FAILED ===\n', error);
+      return res.status(500).json({
+        error: 'Test call failed',
+        details: error.message
+      });
+    }
+  }
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
