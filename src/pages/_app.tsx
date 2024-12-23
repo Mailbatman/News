@@ -121,13 +121,25 @@ export default function App({ Component, pageProps }: AppProps) {
     return null;
   }
 
+  // Determine if the current route needs protection
+  const isProtectedRoute = ![
+    '/',
+    '/signup',
+    '/forgot-password',
+    '/reset-password',
+    '/magic-link-login',
+    '/auth/callback'
+  ].includes(router.pathname);
+
   return (
     <AuthProvider>
-      <div className="min-h-screen">
+      {isProtectedRoute ? (
         <ProtectedRoute>
           <Component {...pageProps} />
         </ProtectedRoute>
-      </div>
+      ) : (
+        <Component {...pageProps} />
+      )}
       <Toaster />
     </AuthProvider>
   )
