@@ -107,7 +107,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Process articles with enhanced metadata
-    const processedArticles: NewsArticle[] = data.articles.articles.map((article: any) => ({
+    const processedArticles: NewsArticle[] = data.articles.results.map((article: any) => ({
       title: article.title || '',
       description: article.body || article.description || '',
       url: article.url || '',
