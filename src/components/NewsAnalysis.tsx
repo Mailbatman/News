@@ -111,10 +111,6 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
       </MaterialCard>
     );
   }
-  const [filters, setFilters] = useState<NewsFiltersType>({
-    categories: [],
-    searchTerm: ''
-  });
 
   // Apply filters to the articles
   const filteredArticles = filterArticles(articles, filters);
