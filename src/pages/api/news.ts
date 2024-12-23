@@ -23,8 +23,7 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
       "$query": {
         "$and": [
           {
-            "conceptUri": query,
-            "type": "org"
+            "keyword": query,
           },
           {
             "lang": "eng"
