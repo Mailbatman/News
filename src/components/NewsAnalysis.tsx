@@ -266,8 +266,6 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                       <p className="text-sm text-gray-600">{article.description}</p>
                       <div className="flex items-center gap-2 text-sm text-gray-500">
                         <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
-                        <span>•</span>
-                        <Badge variant="secondary">{article.category}</Badge>
                       </div>
                     </div>
                   </div>
