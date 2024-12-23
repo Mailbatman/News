@@ -6,6 +6,9 @@ export interface NewsArticle {
   source: string;
   category: NewsCategory;
   relevanceScore: number;
+  sentiment?: number;
+  location?: string | null;
+  industry?: string | null;
 }
 
 export type NewsCategory = 
@@ -22,6 +25,9 @@ export type NewsCategory =
 export interface NewsFilters {
   categories: NewsCategory[];
   searchTerm: string;
+  industry?: string;
+  sentiment?: 'positive' | 'negative' | 'neutral';
+  location?: string;
 }
 
 export interface AnalysisPoint {
