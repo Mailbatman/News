@@ -182,19 +182,38 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    // Process articles with enhanced metadata
-    const processedArticles: NewsArticle[] = data.articles.results.map((article: any) => ({
-      title: article.title || '',
-      description: article.body || article.description || '',
-      url: article.url || '',
-      publishedAt: article.dateTime || new Date().toISOString(),
-      source: article.source?.title || new URL(article.url).hostname.replace('www.', ''),
-      category: categorizeNews(article),
-      relevanceScore: calculateRelevanceScore(article),
-      sentiment: article.sentiment || 0,
-      location: article.location || null,
-      industry: article.categories?.filter((c: any) => c.type === 'industry')?.[0]?.label || null
-    }));
+    // Process articles with enhanced metadata and handle potential errors
+    const processedArticles: NewsArticle[] = data.articles.results.map((article: any) => {
+      try {
+        return {
+          title: article.title || '',
+          description: article.body || article.description || '',
+          url: article.url || '',
+          publishedAt: article.dateTime || new Date().toISOString(),
+          source: article.source?.title || (article.url ? new URL(article.url).hostname.replace('www.', '') : 'Unknown Source'),
+          category: categorizeNews(article) || 'Other',
+          relevanceScore: calculateRelevanceScore(article) || 0,
+          sentiment: article.sentiment || 0,
+          location: article.location || null,
+          industry: article.categories?.filter((c: any) => c.type === 'industry')?.[0]?.label || null
+        };
+      } catch (error) {
+        console.error('Error processing article:', error);
+        // Return a safe fallback object that matches the NewsArticle interface
+        return {
+          title: article.title || 'Untitled',
+          description: article.body || article.description || 'No description available',
+          url: article.url || '#',
+          publishedAt: article.dateTime || new Date().toISOString(),
+          source: 'Unknown Source',
+          category: 'Other',
+          relevanceScore: 0,
+          sentiment: 0,
+          location: null,
+          industry: null
+        };
+      }
+    });
 
     // Prepare content for analysis
     const articlesContent = processedArticles
