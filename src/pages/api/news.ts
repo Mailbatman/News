@@ -25,6 +25,7 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
   const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
   const fromDate = new Date();
   fromDate.setDate(fromDate.getDate() - daysToSubtract);
+  const dateStartStr = fromDate.toISOString().split('T')[0];
 
   const params = {
     query: {
@@ -36,6 +37,9 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
           },
           {
             "lang": "eng"
+          },
+          {
+            "dateStart": dateStartStr
           }
         ]
       }
@@ -46,7 +50,6 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
     articlesSortByAsc: false,
     articlesArticleBodyLen: -1,
     articleHasImage: true,
-    dateStart: fromDate.toISOString().split('T')[0],
     apiKey: process.env.NEWSAPI_AI_KEY,
     dataType: ["news", "pr"],
     includeArticleCategories: true,
