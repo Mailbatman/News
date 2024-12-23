@@ -93,7 +93,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const data = await fetchNewsApiAi(searchQuery, dateRange);
 
-    if (!data.articles || data.articles.articles.length === 0) {
+    if (!data.articles || !data.articles.results || data.articles.results.length === 0) {
       return res.status(200).json({ 
         articles: [],
         analysis: {
