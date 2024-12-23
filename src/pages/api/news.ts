@@ -46,21 +46,54 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
     includeArticleSentiment: true
   };
 
-  const response = await fetch('https://eventregistry.org/api/v1/article/getArticles', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
-    body: JSON.stringify(params),
+  console.log('NewsAPI Request Parameters:', {
+    url: 'https://eventregistry.org/api/v1/article/getArticles',
+    query: query,
+    dateRange: dateRange,
+    dateStart: params.dateStart,
+    hasApiKey: !!process.env.NEWSAPI_AI_KEY
   });
 
-  if (!response.ok) {
-    throw new Error(`NewsAPI.ai error: ${response.status}`);
-  }
+  try {
+    const response = await fetch('https://eventregistry.org/api/v1/article/getArticles', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: JSON.stringify(params),
+    });
 
-  const data = await response.json();
-  return data;
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('NewsAPI Error Response:', {
+        status: response.status,
+        statusText: response.statusText,
+        headers: Object.fromEntries(response.headers.entries()),
+        body: errorText
+      });
+      throw new Error(`NewsAPI.ai error: ${response.status}. Details: ${errorText}`);
+    }
+
+    const data = await response.json();
+    
+    // Log successful response structure
+    console.log('NewsAPI Success Response Structure:', {
+      hasArticles: !!data.articles,
+      totalResults: data.articles?.results?.length || 0,
+      firstArticleTitle: data.articles?.results?.[0]?.title || null
+    });
+    
+    return data;
+  } catch (error: any) {
+    console.error('NewsAPI Request Failed:', {
+      error: error.message,
+      stack: error.stack,
+      query: query,
+      dateRange: dateRange
+    });
+    throw error;
+  }
 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
