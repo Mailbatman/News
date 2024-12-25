@@ -28,6 +28,7 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
   const dateStartStr = fromDate.toISOString().split('T')[0];
 
   const params = {
+    ...(categories && { categoryUri: categories }),
     keyword: query,
     keywordLoc: "body,title",
     dateStart: dateStartStr,
