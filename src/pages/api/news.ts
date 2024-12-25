@@ -187,7 +187,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       try {
         return {
           title: article.title || '',
-          description: article.body || article.description || '',
+          description: article.description || '',
           url: article.url || '',
           publishedAt: article.dateTime || new Date().toISOString(),
           source: article.source?.title || (article.url ? new URL(article.url).hostname.replace('www.', '') : 'Unknown Source'),
