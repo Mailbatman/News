@@ -159,7 +159,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .replace(/\s+/g, ' ')
       .trim();
 
-    const data = await fetchNewsApiAi(searchQuery, dateRange);
+    const categories = req.query.categories ? 
+      Array.isArray(req.query.categories) ? 
+        req.query.categories : 
+        [req.query.categories as string] : 
+      undefined;
+
+    const data = await fetchNewsApiAi(searchQuery, dateRange, categories);
 
     if (!data.articles || !data.articles.results || data.articles.results.length === 0) {
       return res.status(200).json({ 
