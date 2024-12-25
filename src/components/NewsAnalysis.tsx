@@ -264,7 +264,41 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                         </a>
                       </h3>
                       <p className="text-sm text-gray-600">{article.description}</p>
-                      <div className="flex items-center gap-2 text-sm text-gray-500">
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-gray-500 mt-2">
+                        <span className="font-medium">Source:</span> 
+                        <span>{article.source}</span>
+                        
+                        {article.industry && (
+                          <>
+                            <span className="mx-1">•</span>
+                            <span className="font-medium">Industry:</span>
+                            <Badge variant="outline">{article.industry}</Badge>
+                          </>
+                        )}
+                        
+                        {article.category && article.category !== 'Other' && (
+                          <>
+                            <span className="mx-1">•</span>
+                            <span className="font-medium">Category:</span>
+                            <Badge variant="outline">{article.category}</Badge>
+                          </>
+                        )}
+                        
+                        {article.location && (
+                          <>
+                            <span className="mx-1">•</span>
+                            <span className="font-medium">Location:</span>
+                            <Badge variant="outline">{article.location}</Badge>
+                          </>
+                        )}
+                        
+                        <span className="mx-1">•</span>
+                        <span className="font-medium">Sentiment:</span>
+                        <Badge variant={article.sentiment > 0 ? "success" : article.sentiment < 0 ? "destructive" : "outline"}>
+                          {article.sentiment > 0 ? "Positive" : article.sentiment < 0 ? "Negative" : "Neutral"}
+                        </Badge>
+                        
+                        <span className="mx-1">•</span>
                         <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
                       </div>
                     </div>
