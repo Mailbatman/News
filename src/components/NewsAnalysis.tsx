@@ -284,7 +284,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                           </>
                         )}
                         
-                        {article.location && (
+                        {article.location && typeof article.location === 'string' && (
                           <>
                             <span className="mx-1">•</span>
                             <span className="font-medium">Location:</span>
