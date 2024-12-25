@@ -21,7 +21,7 @@ const makeTestCall = async () => {
   return await fetchNewsApiAi(testQuery, testDateRange);
 };
 
-const fetchNewsApiAi = async (query: string, dateRange: string) => {
+const fetchNewsApiAi = async (query: string, dateRange: string, categories?: string | string[]) => {
   const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
   const fromDate = new Date();
   fromDate.setDate(fromDate.getDate() - daysToSubtract);
