@@ -28,28 +28,12 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
   const dateStartStr = fromDate.toISOString().split('T')[0];
 
   const params = {
-    query: {
-      "$query": {
-        "$and": [
-          {
-            "keyword": query,
-            "keywordLoc": "title,body"
-          },
-          {
-            "lang": "eng"
-          },
-          {
-            "dateStart": dateStartStr
-          },
-          {
-            "$not": {
-              "keyword": "share price",
-              "keywordLoc": "body,title"
-            }
-          }
-        ]
-      }
-    },
+    keyword: query,
+    keywordLoc: "body,title",
+    dateStart: dateStartStr,
+    lang: "eng",
+    ignoreKeyword: "share price",
+    ignoreKeywordLoc: "body,title",
     isDuplicateFilter: "skipDuplicates",
     resultType: "articles",
     articlesSortBy: "date",
