@@ -40,10 +40,17 @@ const fetchNewsApiAi = async (query: string, dateRange: string) => {
           },
           {
             "dateStart": dateStartStr
+          },
+          {
+            "$not": {
+              "keyword": "share price",
+              "keywordLoc": "body,title"
+            }
           }
         ]
       }
     },
+    isDuplicateFilter: "skipDuplicates",
     resultType: "articles",
     articlesSortBy: "date",
     articlesCount: 20,
