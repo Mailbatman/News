@@ -246,15 +246,22 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
         </div>
       </MaterialCard>
 
-      {/* Search and Recent News Articles */}
+      {/* Recent News Articles */}
       <MaterialCard elevation="medium" className="p-6">
         <div className="space-y-4">
-          <NewsFilters onFiltersChange={setFilters} />
-          
-          <h2 className="text-xl font-semibold mt-6">Recent News Articles</h2>
+          <h2 className="text-xl font-semibold">Recent News Articles</h2>
           <div className="space-y-4">
-            {filteredArticles.length > 0 ? (
-              filteredArticles.map((article, index) => (
+            {articles.length > 0 ? (
+              [...articles]
+                .sort((a, b) => {
+                  // First sort by sentiment (positive first)
+                  if (a.sentiment !== b.sentiment) {
+                    return b.sentiment - a.sentiment;
+                  }
+                  // Then sort by date (newest first)
+                  return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+                })
+                .map((article, index) => (
                 <div key={index} className="p-4 border rounded-lg hover:bg-gray-50">
                   <div className="flex items-start justify-between">
                     <div className="space-y-1">
