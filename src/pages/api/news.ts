@@ -22,6 +22,11 @@ const makeTestCall = async () => {
 };
 
 const fetchNewsApiAi = async (query: string, dateRange: string, categories?: string | string[]) => {
+  // Add timeout to fetch
+  const controller = new AbortController();
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 25000); // 25 second timeout
   const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
   const fromDate = new Date();
   fromDate.setDate(fromDate.getDate() - daysToSubtract);
