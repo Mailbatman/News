@@ -1,7 +1,7 @@
 import React from 'react';
 import { Document, Page, Text, View, StyleSheet, Link, Image } from '@react-pdf/renderer';
 import { format } from 'date-fns';
-import { NewsItem } from '@/types/news';
+import { NewsArticle } from '@/types/news';
 
 const styles = StyleSheet.create({
   page: {
