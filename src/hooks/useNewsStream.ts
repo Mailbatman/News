@@ -31,7 +31,7 @@ export function useNewsStream(company: string, dateRange?: string) {
   const [state, setState] = useState<NewsStreamState>({
     articles: [],
     analysis: initialAnalysis,
-    isLoading: true,
+    isLoading: false, // Changed to false initially
     error: null,
   });
 
