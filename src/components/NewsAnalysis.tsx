@@ -349,7 +349,19 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                         </Badge>
                         
                         <span className="mx-1">•</span>
-                        <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
+                        <span>
+                          {(() => {
+                            try {
+                              const date = article.publishedAt ? new Date(article.publishedAt) : null;
+                              return date && !isNaN(date.getTime()) 
+                                ? date.toLocaleDateString() 
+                                : 'Invalid date';
+                            } catch (error) {
+                              console.error('Error formatting date:', error);
+                              return 'Invalid date';
+                            }
+                          })()}
+                        </span>
                       </div>
                     </div>
                   </div>
