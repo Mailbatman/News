@@ -22,7 +22,7 @@ interface AnalysisSectionProps {
   title: string;
   icon: string;
   points: string[];
-  color: "primary" | "secondary" | "error";
+  color: "primary" | "secondary" | "error" | "warning" | "success";
   bgColor: string;
   isLoading: boolean;
 }
