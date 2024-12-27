@@ -37,7 +37,7 @@ export function useNewsStream(company: string, dateRange?: string) {
 
   // Function to fetch fresh data
   const fetchFreshData = async (signal: AbortSignal) => {
-    if (!company.trim()) {
+    if (!company?.trim()) {
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -45,6 +45,13 @@ export function useNewsStream(company: string, dateRange?: string) {
       }));
       return;
     }
+
+    // Reset error state when starting a new fetch
+    setState(prev => ({
+      ...prev,
+      isLoading: true,
+      error: null
+    }));
 
     try {
       const queryParams = new URLSearchParams({
