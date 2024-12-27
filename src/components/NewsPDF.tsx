@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
 
 interface NewsPDFProps {
   companyName: string;
-  news: NewsItem[];
+  news: NewsArticle[];
   analysis: string;
 }
 
