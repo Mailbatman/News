@@ -102,7 +102,7 @@ export const NewsPDFDocument: React.FC<NewsPDFProps> = ({ companyName, news, ana
           <View key={index} style={styles.newsItem}>
             <Text style={styles.newsTitle}>{item.title}</Text>
             <Text style={styles.newsDate}>
-              {format(new Date(item.date), 'MMMM dd, yyyy')}
+              {format(new Date(item.publishedAt), 'MMMM dd, yyyy')}
             </Text>
             <Text style={styles.newsDescription}>{item.description}</Text>
             <Link style={styles.link} src={item.url}>
