@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { PDFDownloadLink } from '@react-pdf/renderer';
+import { NewsPDFDocument } from './NewsPDF';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
 import { MaterialButton } from "@/components/ui/material-button";
