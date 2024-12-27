@@ -210,6 +210,34 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold">Summarised News</h2>
+              <div className="flex items-center gap-2">
+                <PDFDownloadLink
+                  document={
+                    <NewsPDFDocument
+                      companyName={company}
+                      news={articles}
+                      analysis={[
+                        ...safeAnalysis.positivePoints,
+                        ...safeAnalysis.negativePoints,
+                        ...safeAnalysis.neutralPoints,
+                        ...safeAnalysis.businessImpact,
+                        ...safeAnalysis.marketImpact,
+                      ].join('\n\n')}
+                    />
+                  }
+                  fileName={`${company}-news-analysis.pdf`}
+                >
+                  {({ loading }) => (
+                    <MaterialButton
+                      variant="outlined"
+                      color="primary"
+                      disabled={loading || isLoading}
+                    >
+                      {loading ? 'Generating PDF...' : 'Export to PDF'}
+                    </MaterialButton>
+                  )}
+                </PDFDownloadLink>
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {sentimentSections.map((section, index) => (
