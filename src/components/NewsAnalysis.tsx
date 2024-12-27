@@ -286,10 +286,23 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                 .sort((a, b) => {
                   // First sort by sentiment (positive first)
                   if (a.sentiment !== b.sentiment) {
-                    return b.sentiment - a.sentiment;
+                    return (b.sentiment || 0) - (a.sentiment || 0);
                   }
                   // Then sort by date (newest first)
-                  return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+                  try {
+                    const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+                    const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+                    
+                    if (isNaN(dateA) || isNaN(dateB)) {
+                      console.warn('Invalid date found:', { articleA: a.publishedAt, articleB: b.publishedAt });
+                      return 0;
+                    }
+                    
+                    return dateB - dateA;
+                  } catch (error) {
+                    console.error('Error sorting dates:', error);
+                    return 0;
+                  }
                 })
                 .map((article, index) => (
                 <div key={index} className="p-4 border rounded-lg hover:bg-gray-50">
