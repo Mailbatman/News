@@ -1,0 +1,121 @@
+import React from 'react';
+import { Document, Page, Text, View, StyleSheet, Link, Image } from '@react-pdf/renderer';
+import { format } from 'date-fns';
+import { NewsItem } from '@/types/news';
+
+const styles = StyleSheet.create({
+  page: {
+    padding: 30,
+    backgroundColor: '#ffffff',
+  },
+  banner: {
+    marginBottom: 20,
+    padding: 10,
+    backgroundColor: '#f3f4f6',
+    borderRadius: 5,
+  },
+  bannerText: {
+    fontSize: 12,
+    color: '#374151',
+    textAlign: 'center',
+  },
+  section: {
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 24,
+    marginBottom: 10,
+    color: '#111827',
+  },
+  subtitle: {
+    fontSize: 18,
+    marginBottom: 8,
+    color: '#374151',
+  },
+  newsItem: {
+    marginBottom: 15,
+    padding: 10,
+    backgroundColor: '#f9fafb',
+    borderRadius: 5,
+  },
+  newsTitle: {
+    fontSize: 14,
+    marginBottom: 5,
+    color: '#1f2937',
+  },
+  newsDate: {
+    fontSize: 10,
+    color: '#6b7280',
+    marginBottom: 5,
+  },
+  newsDescription: {
+    fontSize: 12,
+    color: '#4b5563',
+    marginBottom: 5,
+  },
+  link: {
+    fontSize: 10,
+    color: '#2563eb',
+    textDecoration: 'underline',
+  },
+  sentiment: {
+    fontSize: 12,
+    marginTop: 5,
+  },
+  analysis: {
+    fontSize: 12,
+    marginTop: 10,
+    padding: 8,
+    backgroundColor: '#e5e7eb',
+    borderRadius: 4,
+  },
+});
+
+interface NewsPDFProps {
+  companyName: string;
+  news: NewsItem[];
+  analysis: string;
+}
+
+export const NewsPDFDocument: React.FC<NewsPDFProps> = ({ companyName, news, analysis }) => (
+  <Document>
+    <Page size="A4" style={styles.page}>
+      <View style={styles.banner}>
+        <Text style={styles.bannerText}>
+          This summary was generated based on recent news articles and AI-generated analysis for enabling business intelligence.
+          Generated on {format(new Date(), 'MMMM dd, yyyy')}
+        </Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.title}>{companyName} - News Analysis</Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.subtitle}>AI Analysis Summary</Text>
+        <Text style={styles.analysis}>{analysis}</Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.subtitle}>Recent News Articles</Text>
+        {news.map((item, index) => (
+          <View key={index} style={styles.newsItem}>
+            <Text style={styles.newsTitle}>{item.title}</Text>
+            <Text style={styles.newsDate}>
+              {format(new Date(item.date), 'MMMM dd, yyyy')}
+            </Text>
+            <Text style={styles.newsDescription}>{item.description}</Text>
+            <Link style={styles.link} src={item.url}>
+              Read full article
+            </Link>
+            {item.sentiment && (
+              <Text style={styles.sentiment}>
+                Sentiment: {item.sentiment}
+              </Text>
+            )}
+          </View>
+        ))}
+      </View>
+    </Page>
+  </Document>
+);
