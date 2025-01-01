@@ -216,13 +216,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                     <NewsPDFDocument
                       companyName={company}
                       news={articles}
-                      analysis={[
-                        ...safeAnalysis.positivePoints,
-                        ...safeAnalysis.negativePoints,
-                        ...safeAnalysis.neutralPoints,
-                        ...safeAnalysis.businessImpact,
-                        ...safeAnalysis.marketImpact,
-                      ].join('\n\n')}
+                      analysis={safeAnalysis}
                     />
                   }
                   fileName={`${company}-news-analysis.pdf`}
