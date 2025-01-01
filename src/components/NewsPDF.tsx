@@ -87,7 +87,13 @@ const styles = StyleSheet.create({
 interface NewsPDFProps {
   companyName: string;
   news: NewsArticle[];
-  analysis: string;
+  analysis: {
+    positivePoints: string[];
+    negativePoints: string[];
+    neutralPoints: string[];
+    businessImpact: string[];
+    marketImpact: string[];
+  };
 }
 
 export const NewsPDFDocument: React.FC<NewsPDFProps> = ({ companyName, news, analysis }) => (
