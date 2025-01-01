@@ -63,11 +63,39 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 5,
   },
-  analysis: {
+  analysisPositive: {
     fontSize: 12,
     marginTop: 10,
     padding: 8,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: '#f0fdf4', // bg-green-50
+    borderRadius: 4,
+  },
+  analysisNegative: {
+    fontSize: 12,
+    marginTop: 10,
+    padding: 8,
+    backgroundColor: '#fef2f2', // bg-red-50
+    borderRadius: 4,
+  },
+  analysisNeutral: {
+    fontSize: 12,
+    marginTop: 10,
+    padding: 8,
+    backgroundColor: '#f9fafb', // bg-gray-50
+    borderRadius: 4,
+  },
+  analysisBusinessImpact: {
+    fontSize: 12,
+    marginTop: 10,
+    padding: 8,
+    backgroundColor: '#eff6ff', // bg-blue-50
+    borderRadius: 4,
+  },
+  analysisMarketImpact: {
+    fontSize: 12,
+    marginTop: 10,
+    padding: 8,
+    backgroundColor: '#f5f3ff', // bg-purple-50
     borderRadius: 4,
   },
   footer: {
