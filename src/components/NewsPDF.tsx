@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
   page: {
     padding: 30,
     backgroundColor: '#ffffff',
+    position: 'relative',
   },
   banner: {
     marginBottom: 20,
@@ -69,6 +70,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#e5e7eb',
     borderRadius: 4,
   },
+  footer: {
+    position: 'absolute',
+    bottom: 30,
+    left: 0,
+    right: 0,
+    textAlign: 'center',
+    paddingTop: 10,
+  },
+  pageNumber: {
+    fontSize: 10,
+    color: '#6b7280',
+  },
 });
 
 interface NewsPDFProps {
@@ -115,6 +128,12 @@ export const NewsPDFDocument: React.FC<NewsPDFProps> = ({ companyName, news, ana
             )}
           </View>
         ))}
+      </View>
+
+      <View style={styles.footer} fixed>
+        <Text style={styles.pageNumber} render={({ pageNumber, totalPages }) => (
+          `Page ${pageNumber} of ${totalPages}`
+        )} />
       </View>
     </Page>
   </Document>
