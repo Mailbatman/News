@@ -112,7 +112,43 @@ export const NewsPDFDocument: React.FC<NewsPDFProps> = ({ companyName, news, ana
 
       <View style={styles.section}>
         <Text style={styles.subtitle}>AI Analysis Summary</Text>
-        <Text style={styles.analysis}>{analysis}</Text>
+        
+        {/* Sentiment Analysis */}
+        <View style={[styles.analysis, { marginBottom: 10 }]}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Positive Points</Text>
+          {analysis.positivePoints.map((point, index) => (
+            <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
+          ))}
+        </View>
+
+        <View style={[styles.analysis, { marginBottom: 10 }]}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Negative Points</Text>
+          {analysis.negativePoints.map((point, index) => (
+            <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
+          ))}
+        </View>
+
+        <View style={[styles.analysis, { marginBottom: 10 }]}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Neutral Observations</Text>
+          {analysis.neutralPoints.map((point, index) => (
+            <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
+          ))}
+        </View>
+
+        {/* Impact Analysis */}
+        <View style={[styles.analysis, { marginBottom: 10 }]}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Business Impact</Text>
+          {analysis.businessImpact.map((point, index) => (
+            <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
+          ))}
+        </View>
+
+        <View style={[styles.analysis, { marginBottom: 10 }]}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Market Impact</Text>
+          {analysis.marketImpact.map((point, index) => (
+            <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
+          ))}
+        </View>
       </View>
 
       <View style={styles.section}>
