@@ -142,21 +142,21 @@ export const NewsPDFDocument: React.FC<NewsPDFProps> = ({ companyName, news, ana
         <Text style={styles.subtitle}>AI Analysis Summary</Text>
         
         {/* Sentiment Analysis */}
-        <View style={[styles.analysis, { marginBottom: 10 }]}>
+        <View style={[styles.analysisPositive, { marginBottom: 10 }]}>
           <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Positive Points</Text>
           {analysis.positivePoints.map((point, index) => (
             <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
           ))}
         </View>
 
-        <View style={[styles.analysis, { marginBottom: 10 }]}>
+        <View style={[styles.analysisNegative, { marginBottom: 10 }]}>
           <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Negative Points</Text>
           {analysis.negativePoints.map((point, index) => (
             <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
           ))}
         </View>
 
-        <View style={[styles.analysis, { marginBottom: 10 }]}>
+        <View style={[styles.analysisNeutral, { marginBottom: 10 }]}>
           <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Neutral Observations</Text>
           {analysis.neutralPoints.map((point, index) => (
             <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
@@ -164,14 +164,14 @@ export const NewsPDFDocument: React.FC<NewsPDFProps> = ({ companyName, news, ana
         </View>
 
         {/* Impact Analysis */}
-        <View style={[styles.analysis, { marginBottom: 10 }]}>
+        <View style={[styles.analysisBusinessImpact, { marginBottom: 10 }]}>
           <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Business Impact</Text>
           {analysis.businessImpact.map((point, index) => (
             <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
           ))}
         </View>
 
-        <View style={[styles.analysis, { marginBottom: 10 }]}>
+        <View style={[styles.analysisMarketImpact, { marginBottom: 10 }]}>
           <Text style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 5 }}>Market Impact</Text>
           {analysis.marketImpact.map((point, index) => (
             <Text key={index} style={{ marginBottom: 3 }}>• {point}</Text>
