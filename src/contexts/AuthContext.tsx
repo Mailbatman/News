@@ -7,12 +7,13 @@ import { useRouter } from 'next/router';
 interface AuthContextType {
   user: User | null;
   createUser: (user: User) => Promise<void>;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   signUp: (email: string, password: string, name: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   initializing: boolean;
+  isLoading: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType>({
@@ -23,21 +24,32 @@ export const AuthContext = createContext<AuthContextType>({
   signInWithGoogle: async () => {},
   signOut: async () => {},
   resetPassword: async () => {},
-  initializing: false
+  initializing: false,
+  isLoading: false
 });
+
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [initializing, setInitializing] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loginAttempts, setLoginAttempts] = useState<{[key: string]: {attempts: number, timestamp: number}}>({});
   const supabase = createClient();
   const { toast } = useToast();
 
-  React.useEffect(() => {
+  useEffect(() => {
     const fetchSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setUser(session?.user ?? null);
-      setInitializing(false);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        setUser(session?.user ?? null);
+      } catch (error) {
+        console.error('Error fetching session:', error);
+      } finally {
+        setInitializing(false);
+      }
     };
 
     fetchSession();
@@ -45,6 +57,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       setUser(session?.user ?? null);
       setInitializing(false);
+
+      // Handle session cleanup on sign out
+      if (event === 'SIGNED_OUT') {
+        try {
+          await fetch('/api/cleanup-user', { method: 'POST' });
+        } catch (error) {
+          console.error('Error cleaning up session:', error);
+        }
+      }
     });
 
     return () => {
@@ -52,8 +73,45 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
+  const checkLoginAttempts = (email: string): boolean => {
+    const now = Date.now();
+    const userAttempts = loginAttempts[email];
+
+    if (userAttempts && userAttempts.attempts >= MAX_LOGIN_ATTEMPTS) {
+      const timeSinceLockout = now - userAttempts.timestamp;
+      if (timeSinceLockout < LOCKOUT_DURATION) {
+        const minutesLeft = Math.ceil((LOCKOUT_DURATION - timeSinceLockout) / 60000);
+        toast({
+          variant: "destructive",
+          title: "Account Temporarily Locked",
+          description: `Too many login attempts. Please try again in ${minutesLeft} minutes.`,
+        });
+        return false;
+      }
+      // Reset attempts after lockout period
+      setLoginAttempts(prev => ({...prev, [email]: {attempts: 0, timestamp: now}}));
+    }
+    return true;
+  };
+
+  const updateLoginAttempts = (email: string, success: boolean) => {
+    const now = Date.now();
+    if (success) {
+      // Reset attempts on successful login
+      setLoginAttempts(prev => ({...prev, [email]: {attempts: 0, timestamp: now}}));
+    } else {
+      // Increment attempts on failed login
+      const currentAttempts = loginAttempts[email]?.attempts || 0;
+      setLoginAttempts(prev => ({
+        ...prev,
+        [email]: {attempts: currentAttempts + 1, timestamp: now}
+      }));
+    }
+  };
+
   const createUser = async (user: User) => {
     try {
+      setIsLoading(true);
       const response = await fetch('/api/companies', {
         method: 'GET',
         headers: {
@@ -62,8 +120,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       });
       
       if (!response.ok) {
-        // If we get a 401, it means the user doesn't exist in our database yet
-        // The API will automatically create the user
         if (response.status === 401) {
           return;
         }
@@ -74,114 +130,157 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to create user profile",
+        description: "Failed to create user profile. Please try again.",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const signIn = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (!error && data.user) {
-      await createUser(data.user);
+  const signIn = async (email: string, password: string, rememberMe: boolean = false) => {
+    if (!checkLoginAttempts(email)) {
+      return;
     }
-    
-    if (error) {
+
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: {
+          persistSession: rememberMe
+        }
+      });
+
+      if (error) {
+        updateLoginAttempts(email, false);
+        throw error;
+      }
+
+      if (data.user) {
+        updateLoginAttempts(email, true);
+        await createUser(data.user);
+        toast({
+          title: "Welcome back!",
+          description: "You have successfully signed in",
+        });
+        router.push('/dashboard');
+      }
+    } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: error.message,
+        title: "Sign in failed",
+        description: error.message === 'Invalid login credentials'
+          ? 'Incorrect email or password'
+          : 'An error occurred during sign in. Please try again.',
       });
       throw error;
-    } else {
-      toast({
-        title: "Success",
-        description: "You have successfully signed in",
-      });
-      router.push('/dashboard');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const signUp = async (email: string, password: string, name: string) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: name
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name
+          }
         }
+      });
+
+      if (error) throw error;
+
+      if (data.user) {
+        await createUser(data.user);
+        toast({
+          title: "Account created",
+          description: "Please check your email to confirm your account.",
+        });
       }
-    });
-
-    if (data.user) {
-      await createUser(data.user);
-    }
-
-    if (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: error.message,
+        title: "Sign up failed",
+        description: error.message || 'An error occurred during sign up. Please try again.',
       });
       throw error;
-    } else {
-      toast({
-        title: "Success",
-        description: "Sign up successful! Please login to continue.",
-      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const signInWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google' as Provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`
-      }
-    });
-    
-    if (error) {
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google' as Provider,
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`
+        }
+      });
+      
+      if (error) throw error;
+    } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: error.message,
+        title: "Google sign in failed",
+        description: "An error occurred during Google sign in. Please try again.",
       });
       throw error;
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message,
-      });
-    } else {
-      toast({
-        title: "Success",
-        description: "You have successfully signed out",
+        title: "Signed out",
+        description: "You have been successfully signed out.",
       });
       router.push('/');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Sign out failed",
+        description: "An error occurred during sign out. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const resetPassword = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) {
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      
+      if (error) throw error;
+
+      toast({
+        title: "Password reset email sent",
+        description: "Please check your email for the password reset link.",
+      });
+    } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: error.message,
+        title: "Password reset failed",
+        description: "An error occurred while sending the reset email. Please try again.",
       });
       throw error;
-    } else {
-      toast({
-        title: "Success",
-        description: "Check your email for the password reset link",
-      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -195,6 +294,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       signOut,
       resetPassword,
       initializing,
+      isLoading,
     }}>
       {children}
     </AuthContext.Provider>
