@@ -61,7 +61,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Handle session cleanup on sign out
       if (event === 'SIGNED_OUT') {
         try {
-          await fetch('/api/cleanup-user', { method: 'POST' });
+          const response = await fetch('/api/cleanup-user', { 
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+          if (!response.ok && response.status !== 401) {
+            console.error('Cleanup failed:', await response.text());
+          }
         } catch (error) {
           console.error('Error cleaning up session:', error);
         }
