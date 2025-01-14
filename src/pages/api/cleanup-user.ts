@@ -1,54 +1,31 @@
-import { NextApiRequest, NextApiResponse } from 'next'
-import prisma from '@/lib/prisma'
-import { createClient } from '@/util/supabase/api'
+import { NextApiRequest, NextApiResponse } from 'next';
+import { createClient } from '@/util/supabase/api';
+import prisma from '@/lib/prisma';
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method !== 'DELETE') {
-    return res.status(405).json({ message: 'Method not allowed' })
+  if (req.method !== 'POST') {
+    return res.status(405).json({ message: 'Method not allowed' });
   }
 
-  const email = 'mail.batman@pm.me'
-
   try {
-    // Initialize Supabase client
-    const supabase = createClient(req, res)
+    const supabase = createClient(req, res);
+    const { data: { session } } = await supabase.auth.getSession();
 
-    // First delete all related companies
-    await prisma.company.deleteMany({
-      where: {
-        user: {
-          email: email
-        }
-      }
-    })
-
-    // Delete the user from Prisma
-    await prisma.user.deleteMany({
-      where: {
-        email: email
-      }
-    })
-
-    // Force delete the user from Supabase Auth
-    const { data: userData, error: userError } = await supabase.auth.admin.listUsers()
-    if (userError) {
-      console.error('Error listing users:', userError)
-    } else {
-      const userToDelete = userData.users.find(user => user.email === email)
-      if (userToDelete) {
-        const { error: deleteError } = await supabase.auth.admin.deleteUser(userToDelete.id)
-        if (deleteError) {
-          console.error('Error deleting user from Supabase:', deleteError)
-        }
-      }
+    if (!session?.user) {
+      return res.status(401).json({ message: 'Unauthorized' });
     }
 
-    return res.status(200).json({ message: 'User data cleaned up successfully' })
+    // Perform any necessary cleanup operations here
+    // For example, clear user-specific cache or temporary data
+    
+    // You can add more cleanup operations as needed
+
+    return res.status(200).json({ message: 'Session cleanup successful' });
   } catch (error) {
-    console.error('Cleanup error:', error)
-    return res.status(500).json({ message: 'Error during cleanup', error })
+    console.error('Session cleanup error:', error);
+    return res.status(500).json({ message: 'Internal server error during session cleanup' });
   }
 }
