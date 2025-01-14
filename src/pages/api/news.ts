@@ -98,6 +98,9 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
     
     return data;
   } catch (error: any) {
+    // Clear the timeout in case of error
+    clearTimeout(timeout);
+    
     console.error('NewsAPI Request Failed:', {
       error: error.message,
       stack: error.stack,
