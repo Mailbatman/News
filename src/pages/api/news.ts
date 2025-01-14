@@ -72,6 +72,9 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
       body: JSON.stringify(params),
       signal: controller.signal
     });
+    
+    // Clear the timeout since the request completed
+    clearTimeout(timeout);
 
     if (!response.ok) {
       const errorText = await response.text();
