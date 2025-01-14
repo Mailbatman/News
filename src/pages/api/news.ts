@@ -26,7 +26,7 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
   const controller = new AbortController();
   const timeout = setTimeout(() => {
     controller.abort();
-  }, 45000); // 45 second timeout - increased to handle slower responses
+  }, 60000); // 60 second timeout
   const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
   const fromDate = new Date();
   fromDate.setDate(fromDate.getDate() - daysToSubtract);
