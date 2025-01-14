@@ -70,6 +70,7 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
         'Accept': 'application/json',
       },
       body: JSON.stringify(params),
+      signal: controller.signal
     });
 
     if (!response.ok) {
