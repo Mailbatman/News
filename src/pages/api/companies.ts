@@ -18,35 +18,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return;
   }
 
-  // Set cache control headers
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.setHeader('Pragma', 'no-cache');
-  res.setHeader('Expires', '0');
-
   try {
     // Initialize Supabase client
     const supabase = createClient(req, res);
     const { data: { user }, error: authError } = await supabase.auth.getUser();
 
-    if (authError) {
-      console.error('Authentication error:', authError);
-      if (req.method === 'GET') {
-        res.write(`data: ${JSON.stringify({ error: 'Authentication failed', details: authError.message })}\n\n`);
-        res.end();
-      } else {
-        res.status(401).json({ error: 'Authentication failed', details: authError.message });
-      }
-      return;
-    }
-
-    if (!user) {
-      if (req.method === 'GET') {
-        res.write(`data: ${JSON.stringify({ error: 'No user found' })}\n\n`);
-        res.end();
-      } else {
-        res.status(401).json({ error: 'No user found' });
-      }
-      return;
+    if (authError || !user) {
+      return res.status(401).json({ 
+        error: 'Authentication failed', 
+        details: authError?.message || 'No user found' 
+      });
     }
 
     // Check if user exists in our database
@@ -64,24 +45,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             name: user.user_metadata?.name || 'Anonymous',
           },
         });
-        console.log('Created new user:', dbUser.id);
       } catch (createError: any) {
         console.error('Error creating user:', createError);
-        if (req.method === 'GET') {
-          res.write(`data: ${JSON.stringify({ error: 'Failed to create user', details: createError.message })}\n\n`);
-          res.end();
-        } else {
-          res.status(500).json({ error: 'Failed to create user', details: createError.message });
-        }
-        return;
+        return res.status(500).json({ 
+          error: 'Failed to create user', 
+          details: createError.message 
+        });
       }
     }
 
     if (req.method === 'GET') {
       try {
-        // Verify database connection
-        await prisma.$connect();
-        console.log('Database connection established');
         const companies = await prisma.company.findMany({
           where: {
             userId: user.id,
@@ -175,14 +149,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (error: any) {
     console.error('Server error:', error);
-    if (req.method === 'GET') {
-      res.write(`data: ${JSON.stringify({ error: 'Internal server error', details: error.message })}\n\n`);
-      res.end();
-    } else {
-      res.status(500).json({ 
-        error: 'Internal server error',
-        details: error.message 
-      });
-    }
+    return res.status(500).json({ 
+      error: 'Internal server error',
+      details: error.message 
+    });
   }
 }
