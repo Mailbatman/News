@@ -22,18 +22,51 @@ export async function* analyzeNewsContent(content: string, company: string) {
     };
   }
 
-  const prompt = `You are a business news analyst. Analyze the following news content about ${company} and provide a comprehensive analysis. Focus on extracting key insights and implications.
+  const prompt = `You are an expert market and news analyst. Analyze the following news content about ${company} and provide a comprehensive assessment of their impact. Focus on identifying cause-and-effect relationships and distinguishing between business and market impacts.
 
 Format your response as a JSON object with these arrays:
 {
-  "positivePoints": [list of positive aspects, developments, and achievements],
-  "negativePoints": [list of challenges, risks, and concerns],
-  "neutralPoints": [list of objective facts and developments],
-  "businessImpact": [list of potential effects on company operations and strategy],
-  "marketImpact": [list of potential effects on market position and stock performance]
+  "positivePoints": [
+    {
+      "impact": "string describing the positive impact",
+      "confidence": "High|Medium|Low",
+      "cause": "what led to this impact",
+      "effect": "resulting outcome"
+    }
+  ],
+  "negativePoints": [
+    {
+      "impact": "string describing the negative impact",
+      "confidence": "High|Medium|Low",
+      "cause": "what led to this impact",
+      "effect": "resulting outcome"
+    }
+  ],
+  "neutralPoints": [
+    {
+      "observation": "string describing neutral observation",
+      "confidence": "High|Medium|Low"
+    }
+  ],
+  "businessImpact": [
+    {
+      "impact": "string describing business impact",
+      "confidence": "High|Medium|Low",
+      "cause": "what led to this impact",
+      "effect": "resulting outcome"
+    }
+  ],
+  "marketImpact": [
+    {
+      "impact": "string describing market impact",
+      "confidence": "High|Medium|Low",
+      "cause": "what led to this impact",
+      "effect": "resulting outcome"
+    }
+  ]
 }
 
-Each point should be a clear, concise statement. Aim for 3-5 points per category when possible.
+For each impact, provide a confidence level (High, Medium, or Low) to indicate the certainty of the analysis. Focus on clear cause-and-effect relationships in your analysis.
 
 News content to analyze:
 ${content}
