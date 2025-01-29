@@ -49,7 +49,7 @@ const AnalysisSection = ({
         <span className="text-xl">{icon}</span>
         {title}
       </h3>
-      <ul className="space-y-2">
+      <ul className="space-y-4">
         {isLoading ? (
           <>
             <Skeleton className="h-4 w-full" />
@@ -58,21 +58,34 @@ const AnalysisSection = ({
           </>
         ) : points && points.length > 0 ? (
           points.map((point, pointIndex) => (
-            <li key={pointIndex} className="text-sm flex gap-2 items-start">
-              <span className="mt-1">•</span>
-              {point.startsWith('http') ? (
-                <div className="flex items-center gap-2">
-                  <MaterialButton
-                    variant="text"
-                    color={color}
-                    size="small"
-                    onClick={() => window.open(point, '_blank')}
-                  >
-                    {new URL(point).hostname.replace('www.', '')}
-                  </MaterialButton>
+            <li key={pointIndex} className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium">
+                  {point.impact || point.observation}
+                </span>
+                <Badge variant="outline" className={
+                  point.confidence === 'High' ? 'bg-green-100' :
+                  point.confidence === 'Medium' ? 'bg-yellow-100' :
+                  'bg-gray-100'
+                }>
+                  {point.confidence}
+                </Badge>
+              </div>
+              {(point.cause || point.effect) && (
+                <div className="text-sm text-gray-600 pl-4 border-l-2 border-gray-200">
+                  {point.cause && (
+                    <div className="flex gap-2">
+                      <span className="font-medium">Cause:</span>
+                      <span>{point.cause}</span>
+                    </div>
+                  )}
+                  {point.effect && (
+                    <div className="flex gap-2">
+                      <span className="font-medium">Effect:</span>
+                      <span>{point.effect}</span>
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <span>{point}</span>
               )}
             </li>
           ))
