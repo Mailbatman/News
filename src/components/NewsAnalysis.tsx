@@ -18,10 +18,18 @@ interface NewsAnalysisProps {
   dateRange?: string;
 }
 
+interface AnalysisPoint {
+  impact?: string;
+  observation?: string;
+  confidence: "High" | "Medium" | "Low";
+  cause?: string;
+  effect?: string;
+}
+
 interface AnalysisSectionProps {
   title: string;
   icon: string;
-  points: string[];
+  points: AnalysisPoint[];
   color: "primary" | "secondary" | "error" | "warning" | "success";
   bgColor: string;
   isLoading: boolean;
