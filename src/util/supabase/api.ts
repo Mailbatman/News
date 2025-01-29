@@ -20,9 +20,7 @@ export function createClient(req: NextApiRequest, res: NextApiResponse) {
         },
       },
       cookieOptions: {
-        secure: process.env.NEXT_PUBLIC_CO_DEV_ENV !== 'development',
-        sameSite: 'lax',
-        path: '/'
+        domain: process.env.NEXT_PUBLIC_CO_DEV_ENV === "preview" ? ".preview.co.dev" : undefined,
       }
     }
   )
