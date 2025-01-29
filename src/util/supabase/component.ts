@@ -6,9 +6,7 @@ export function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookieOptions: {
-        secure: process.env.NEXT_PUBLIC_CO_DEV_ENV !== 'development',
-        sameSite: 'lax',
-        path: '/'
+        domain: process.env.NEXT_PUBLIC_CO_DEV_ENV === "preview" ? ".preview.co.dev" : undefined,
       }
     }
   )
