@@ -31,9 +31,17 @@ export interface NewsFilters {
 }
 
 export interface AnalysisPoint {
-  positivePoints: string[];
-  negativePoints: string[];
-  neutralPoints: string[];
-  businessImpact: string[];
-  marketImpact: string[];
+  impact?: string;
+  observation?: string;
+  confidence: "High" | "Medium" | "Low";
+  cause?: string;
+  effect?: string;
+}
+
+export interface NewsAnalysis {
+  positivePoints: AnalysisPoint[];
+  negativePoints: AnalysisPoint[];
+  neutralPoints: AnalysisPoint[];
+  businessImpact: AnalysisPoint[];
+  marketImpact: AnalysisPoint[];
 }
