@@ -51,10 +51,41 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
     return true;
   };
 
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Email",
+        description: "Please enter a valid email address",
+      });
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!validatePassword(password)) {
+    if (!validateEmail(email) || !validatePassword(password)) {
+      return;
+    }
+
+    if (mode === "signup" && !name.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Name",
+        description: "Please enter your full name",
+      });
+      return;
+    }
+
+    if (mode === "signup" && password !== confirmPassword) {
+      toast({
+        variant: "destructive",
+        title: "Password Mismatch",
+        description: "Passwords do not match",
+      });
       return;
     }
 
@@ -62,25 +93,35 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
     try {
       if (mode === "login") {
         await signIn(email, password);
+        toast({
+          title: "Welcome back!",
+          description: "Successfully signed in",
+        });
         onClose();
       } else {
-        if (password !== confirmPassword) {
-          toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Passwords do not match",
-          });
-          return;
-        }
         await signUp(email, password, name);
+        toast({
+          title: "Account created",
+          description: "Please check your email to confirm your account",
+        });
         onClose();
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Auth error:", error);
+      let errorMessage = "An unexpected error occurred. Please try again.";
+      
+      if (error.message?.toLowerCase().includes("invalid login credentials")) {
+        errorMessage = "Invalid email or password";
+      } else if (error.message?.toLowerCase().includes("email already exists")) {
+        errorMessage = "This email is already registered";
+      } else if (error.message?.toLowerCase().includes("network")) {
+        errorMessage = "Network error. Please check your connection";
+      }
+
       toast({
         variant: "destructive",
         title: "Authentication Error",
-        description: "An error occurred during authentication. Please try again.",
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
@@ -135,6 +176,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                   required
                   autoFocus={mode === "signup"}
                   onKeyDown={handleKeyDown}
+                  disabled={isLoading}
                 />
               </div>
             )}
@@ -149,6 +191,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                 required
                 autoFocus={mode === "login"}
                 onKeyDown={handleKeyDown}
+                disabled={isLoading}
               />
             </div>
             <div className="space-y-2">
@@ -162,6 +205,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                 required
                 minLength={6}
                 onKeyDown={handleKeyDown}
+                disabled={isLoading}
               />
             </div>
             {mode === "signup" && (
@@ -176,6 +220,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                   required
                   minLength={6}
                   onKeyDown={handleKeyDown}
+                  disabled={isLoading}
                 />
               </div>
             )}
@@ -202,6 +247,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                     className="p-0 h-auto font-normal text-green-600"
                     onClick={() => setMode("signup")}
                     type="button"
+                    disabled={isLoading}
                   >
                     Sign up
                   </Button>
@@ -214,6 +260,7 @@ export function AuthDialog({ isOpen, onClose, defaultMode = "login" }: AuthDialo
                     className="p-0 h-auto font-normal text-blue-600"
                     onClick={() => setMode("login")}
                     type="button"
+                    disabled={isLoading}
                   >
                     Sign in
                   </Button>
