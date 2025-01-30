@@ -453,6 +453,13 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
           </div>
         </div>
       </MaterialCard>
+
+      <NewsExplanationDialog
+        isOpen={isExplanationOpen}
+        onClose={() => setIsExplanationOpen(false)}
+        explanation={explanation}
+        isLoading={isExplaining}
+      />
     </div>
   );
 }
