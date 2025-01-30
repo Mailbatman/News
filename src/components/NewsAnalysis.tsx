@@ -285,6 +285,14 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold">Summarised News</h2>
               <div className="flex items-center gap-2">
+                <MaterialButton
+                  variant="outlined"
+                  color="primary"
+                  onClick={handleExplainClick}
+                  disabled={isLoading || isExplaining}
+                >
+                  {isExplaining ? 'Explaining...' : 'Explain the News'}
+                </MaterialButton>
                 <PDFDownloadLink
                   document={
                     <NewsPDFDocument
