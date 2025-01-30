@@ -6,13 +6,13 @@ import { NewsAnalysis } from '@/types/news';
 
 interface NewsStreamState {
   articles: NewsArticle[];
-  analysis: AnalysisPoint;
+  analysis: NewsAnalysis;
   isLoading: boolean;
   error: string | null;
   isStale?: boolean;
 }
 
-const initialAnalysis: AnalysisPoint = {
+const initialAnalysis: NewsAnalysis = {
   positivePoints: [],
   negativePoints: [],
   neutralPoints: [],
