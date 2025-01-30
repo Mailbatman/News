@@ -104,6 +104,35 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     categories: [],
     searchTerm: ''
   });
+  const [isExplanationOpen, setIsExplanationOpen] = useState(false);
+  const [explanation, setExplanation] = useState<string | null>(null);
+  const [isExplaining, setIsExplaining] = useState(false);
+
+  const handleExplainClick = async () => {
+    setIsExplaining(true);
+    setIsExplanationOpen(true);
+    try {
+      const response = await fetch('/api/explain-news', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ analysis: safeAnalysis }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to get explanation');
+      }
+      
+      const data = await response.json();
+      setExplanation(data.explanation);
+    } catch (error) {
+      console.error('Error getting explanation:', error);
+      setExplanation('Failed to generate explanation. Please try again.');
+    } finally {
+      setIsExplaining(false);
+    }
+  };
 
   if (error) {
     return (
