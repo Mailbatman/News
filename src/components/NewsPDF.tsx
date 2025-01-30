@@ -112,15 +112,23 @@ const styles = StyleSheet.create({
   },
 });
 
+interface AnalysisPoint {
+  impact?: string;
+  observation?: string;
+  confidence: "High" | "Medium" | "Low";
+  cause?: string;
+  effect?: string;
+}
+
 interface NewsPDFProps {
   companyName: string;
   news: NewsArticle[];
   analysis: {
-    positivePoints: string[];
-    negativePoints: string[];
-    neutralPoints: string[];
-    businessImpact: string[];
-    marketImpact: string[];
+    positivePoints: AnalysisPoint[];
+    negativePoints: AnalysisPoint[];
+    neutralPoints: AnalysisPoint[];
+    businessImpact: AnalysisPoint[];
+    marketImpact: AnalysisPoint[];
   };
 }
 
