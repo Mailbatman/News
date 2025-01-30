@@ -30,13 +30,21 @@ export interface NewsFilters {
   location?: string;
 }
 
-export interface AnalysisPoint {
-  impact?: string;
-  observation?: string;
+export interface BaseAnalysisPoint {
   confidence: "High" | "Medium" | "Low";
   cause?: string;
   effect?: string;
 }
+
+export interface ImpactAnalysisPoint extends BaseAnalysisPoint {
+  impact: string;
+}
+
+export interface ObservationAnalysisPoint extends BaseAnalysisPoint {
+  observation: string;
+}
+
+export type AnalysisPoint = ImpactAnalysisPoint | ObservationAnalysisPoint;
 
 export interface NewsAnalysis {
   positivePoints: AnalysisPoint[];
