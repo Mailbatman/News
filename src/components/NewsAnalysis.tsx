@@ -151,11 +151,34 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   }
 
   const safeAnalysis = {
-    positivePoints: Array.isArray(analysis?.positivePoints) ? analysis.positivePoints : [],
-    negativePoints: Array.isArray(analysis?.negativePoints) ? analysis.negativePoints : [],
-    neutralPoints: Array.isArray(analysis?.neutralPoints) ? analysis.neutralPoints : [],
-    businessImpact: Array.isArray(analysis?.businessImpact) ? analysis.businessImpact : [],
-    marketImpact: Array.isArray(analysis?.marketImpact) ? analysis.marketImpact : [],
+    positivePoints: (analysis?.positivePoints || []).map(point => ({
+      impact: point.impact || '',
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
+    })),
+    negativePoints: (analysis?.negativePoints || []).map(point => ({
+      impact: point.impact || '',
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
+    })),
+    neutralPoints: (analysis?.neutralPoints || []).map(point => ({
+      observation: point.observation || '',
+      confidence: point.confidence || 'Low'
+    })),
+    businessImpact: (analysis?.businessImpact || []).map(point => ({
+      impact: point.impact || '',
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
+    })),
+    marketImpact: (analysis?.marketImpact || []).map(point => ({
+      impact: point.impact || '',
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
+    }))
   };
 
   const hasNoContent = !isLoading && Object.values(safeAnalysis).every(arr => arr.length === 0);
