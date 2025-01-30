@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { PDFDownloadLink } from '@react-pdf/renderer';
+import { NewsExplanationDialog } from './NewsExplanationDialog';
 import { NewsPDFDocument } from './NewsPDF';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
