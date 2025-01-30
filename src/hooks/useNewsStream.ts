@@ -3,11 +3,34 @@ import { NewsArticle } from '@/types/news';
 import { useNewsCache } from './useNewsCache';
 
 interface AnalysisPoint {
-  positivePoints: string[];
-  negativePoints: string[];
-  neutralPoints: string[];
-  businessImpact: string[];
-  marketImpact: string[];
+  positivePoints: Array<{
+    impact: string;
+    confidence: "High" | "Medium" | "Low";
+    cause?: string;
+    effect?: string;
+  }>;
+  negativePoints: Array<{
+    impact: string;
+    confidence: "High" | "Medium" | "Low";
+    cause?: string;
+    effect?: string;
+  }>;
+  neutralPoints: Array<{
+    observation: string;
+    confidence: "High" | "Medium" | "Low";
+  }>;
+  businessImpact: Array<{
+    impact: string;
+    confidence: "High" | "Medium" | "Low";
+    cause?: string;
+    effect?: string;
+  }>;
+  marketImpact: Array<{
+    impact: string;
+    confidence: "High" | "Medium" | "Low";
+    cause?: string;
+    effect?: string;
+  }>;
 }
 
 interface NewsStreamState {
