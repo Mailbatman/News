@@ -53,3 +53,31 @@ export interface NewsAnalysis {
   businessImpact: AnalysisPoint[];
   marketImpact: AnalysisPoint[];
 }
+
+export interface NewsExplanation {
+  executiveSummary: {
+    overview: string;
+    strategicSignificance: string;
+    stakeholderImplications: string;
+  };
+  analyticalBreakdown: {
+    positiveDevelopments: string[];
+    risksAndChallenges: string[];
+    neutralFactors: string[];
+  };
+  businessImpactAnalysis: {
+    operationalImplications: string[];
+    strategicShifts: string[];
+    quantifiableOutcomes: string[];
+  };
+  marketContext: {
+    marketTrends: string[];
+    competitiveImplications: string[];
+    industryRamifications: string[];
+  };
+  strategicOutlook: {
+    keyMetrics: string[];
+    potentialScenarios: string[];
+    criticalFactors: string[];
+  };
+}
