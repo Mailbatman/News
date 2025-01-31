@@ -92,9 +92,15 @@ Remember: Focus on delivering sophisticated market analysis while maintaining cl
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
-    const explanation = response.text();
-
-    return res.status(200).json({ explanation });
+    const text = response.text();
+    
+    try {
+      const explanation = JSON.parse(text);
+      return res.status(200).json(explanation);
+    } catch (error) {
+      console.error('Error parsing AI response:', error);
+      return res.status(500).json({ error: 'Failed to parse AI response' });
+    }
   } catch (error) {
     console.error('Error in explain-news:', error);
     return res.status(500).json({ error: 'Failed to generate explanation' });
