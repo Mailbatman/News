@@ -19,37 +19,41 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Analysis data is required' });
     }
 
-    const prompt = `You are an experienced News Research Analyst writing for novice readers who are new to business news. Your task is to break down this complex news analysis into a clear, educational explanation that anyone can understand. Imagine you're explaining this to someone who is interested in business but doesn't have extensive background knowledge.
+    const prompt = `You are a Senior Financial Analyst providing comprehensive market insights. Your task is to analyze and explain this news in a professional yet accessible manner, maintaining the sophistication expected in business communication while ensuring clarity for readers with varying levels of financial knowledge.
 
 Here's the news analysis to explain:
 ${JSON.stringify(analysis, null, 2)}
 
-Please provide a beginner-friendly explanation that covers:
+Please provide a thorough analysis covering:
 
-1. SIMPLE OVERVIEW
-- What is this news about in the simplest terms?
-- Why should someone care about this news?
+1. EXECUTIVE SUMMARY
+- Provide a concise overview of the key developments
+- Outline the strategic significance of this news
+- Highlight material implications for stakeholders
 
-2. KEY POINTS EXPLAINED
-- Break down the main positive developments in simple terms
-- Explain any negative aspects in easy-to-understand language
-- Help readers understand any neutral observations
+2. ANALYTICAL BREAKDOWN
+- Evaluate positive developments and their implications
+- Assess potential risks and challenges
+- Analyze neutral factors that warrant attention
 
-3. BUSINESS IMPACT FOR BEGINNERS
-- How does this affect the company in everyday terms?
-- What changes might people notice as a result?
+3. BUSINESS IMPACT ANALYSIS
+- Examine operational and financial implications
+- Evaluate potential strategic shifts
+- Project quantifiable outcomes where applicable
 
-4. MARKET CONTEXT FOR NEWCOMERS
-- How does this fit into the bigger business picture?
-- What might this mean for the industry or market in simple terms?
+4. MARKET CONTEXT & INDUSTRY DYNAMICS
+- Position this development within broader market trends
+- Analyze competitive implications
+- Assess industry-wide ramifications
 
-5. WHAT TO WATCH FOR
-- What should readers pay attention to going forward?
-- What are the main takeaways for someone new to this topic?
+5. STRATEGIC OUTLOOK
+- Identify key metrics and indicators for monitoring
+- Project potential scenarios and their implications
+- Outline critical factors for stakeholder consideration
 
-Please write in a conversational, engaging style. Avoid jargon, and when you must use business terms, explain them in parentheses. Use analogies and real-world examples where helpful. Break down complex concepts into digestible pieces.
+Maintain a professional tone while ensuring clarity. When introducing technical concepts, provide brief contextual explanations. Support analysis with relevant market examples where appropriate. Focus on delivering actionable insights while maintaining analytical rigor.
 
-Remember: Your goal is to make this analysis accessible and interesting to someone who is new to business news but wants to learn more.`;
+Remember: Your objective is to deliver sophisticated market analysis that remains accessible to readers with varying levels of financial expertise.`;
 
     const model = genAI.getGenerativeModel({ 
       model: "gemini-pro",
