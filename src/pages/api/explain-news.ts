@@ -19,41 +19,48 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ error: 'Analysis data is required' });
     }
 
-    const prompt = `You are a Senior Financial Analyst providing comprehensive market insights. Your task is to analyze and explain this news in a professional yet accessible manner, maintaining the sophistication expected in business communication while ensuring clarity for readers with varying levels of financial knowledge.
+    const prompt = `You are a Senior Financial Analyst providing comprehensive market insights. Analyze the following news and return a structured JSON response following this exact format:
+
+{
+  "executiveSummary": {
+    "overview": "string",
+    "strategicSignificance": "string",
+    "stakeholderImplications": "string"
+  },
+  "analyticalBreakdown": {
+    "positiveDevelopments": ["string"],
+    "risksAndChallenges": ["string"],
+    "neutralFactors": ["string"]
+  },
+  "businessImpactAnalysis": {
+    "operationalImplications": ["string"],
+    "strategicShifts": ["string"],
+    "quantifiableOutcomes": ["string"]
+  },
+  "marketContext": {
+    "marketTrends": ["string"],
+    "competitiveImplications": ["string"],
+    "industryRamifications": ["string"]
+  },
+  "strategicOutlook": {
+    "keyMetrics": ["string"],
+    "potentialScenarios": ["string"],
+    "criticalFactors": ["string"]
+  }
+}
 
 Here's the news analysis to explain:
 ${JSON.stringify(analysis, null, 2)}
 
-Please provide a thorough analysis covering:
+Guidelines:
+- Maintain professional and sophisticated language
+- Provide detailed, actionable insights
+- Support analysis with specific examples where relevant
+- Keep each point concise but informative
+- Ensure all arrays contain 2-4 items
+- Format response as valid JSON
 
-1. EXECUTIVE SUMMARY
-- Provide a concise overview of the key developments
-- Outline the strategic significance of this news
-- Highlight material implications for stakeholders
-
-2. ANALYTICAL BREAKDOWN
-- Evaluate positive developments and their implications
-- Assess potential risks and challenges
-- Analyze neutral factors that warrant attention
-
-3. BUSINESS IMPACT ANALYSIS
-- Examine operational and financial implications
-- Evaluate potential strategic shifts
-- Project quantifiable outcomes where applicable
-
-4. MARKET CONTEXT & INDUSTRY DYNAMICS
-- Position this development within broader market trends
-- Analyze competitive implications
-- Assess industry-wide ramifications
-
-5. STRATEGIC OUTLOOK
-- Identify key metrics and indicators for monitoring
-- Project potential scenarios and their implications
-- Outline critical factors for stakeholder consideration
-
-Maintain a professional tone while ensuring clarity. When introducing technical concepts, provide brief contextual explanations. Support analysis with relevant market examples where appropriate. Focus on delivering actionable insights while maintaining analytical rigor.
-
-Remember: Your objective is to deliver sophisticated market analysis that remains accessible to readers with varying levels of financial expertise.`;
+Remember: Focus on delivering sophisticated market analysis while maintaining clarity for readers with varying levels of financial expertise.`;
 
     const model = genAI.getGenerativeModel({ 
       model: "gemini-pro",
