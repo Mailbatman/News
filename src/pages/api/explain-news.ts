@@ -97,6 +97,8 @@ Remember: Focus on delivering sophisticated market analysis while maintaining cl
     try {
       // Remove markdown code block markers if present
       text = text.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+      // Remove "JSON" prefix if present
+      text = text.replace(/^JSON\s*/, '');
       // Trim any whitespace
       text = text.trim();
       
