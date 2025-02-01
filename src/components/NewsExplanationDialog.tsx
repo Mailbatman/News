@@ -1,4 +1,32 @@
 import React from 'react';
+
+const isValidExplanation = (explanation: any): explanation is NewsExplanation => {
+  try {
+    return (
+      explanation &&
+      typeof explanation === 'object' &&
+      'executiveSummary' in explanation &&
+      'analyticalBreakdown' in explanation &&
+      'businessImpactAnalysis' in explanation &&
+      'marketContext' in explanation &&
+      'strategicOutlook' in explanation &&
+      Array.isArray(explanation.analyticalBreakdown.positiveDevelopments) &&
+      Array.isArray(explanation.analyticalBreakdown.risksAndChallenges) &&
+      Array.isArray(explanation.analyticalBreakdown.neutralFactors) &&
+      Array.isArray(explanation.businessImpactAnalysis.operationalImplications) &&
+      Array.isArray(explanation.businessImpactAnalysis.strategicShifts) &&
+      Array.isArray(explanation.businessImpactAnalysis.quantifiableOutcomes) &&
+      Array.isArray(explanation.marketContext.marketTrends) &&
+      Array.isArray(explanation.marketContext.competitiveImplications) &&
+      Array.isArray(explanation.marketContext.industryRamifications) &&
+      Array.isArray(explanation.strategicOutlook.keyMetrics) &&
+      Array.isArray(explanation.strategicOutlook.potentialScenarios) &&
+      Array.isArray(explanation.strategicOutlook.criticalFactors)
+    );
+  } catch (error) {
+    return false;
+  }
+};
 import {
   Dialog,
   DialogContent,
