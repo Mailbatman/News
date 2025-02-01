@@ -92,13 +92,27 @@ Remember: Focus on delivering sophisticated market analysis while maintaining cl
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
-    const text = response.text();
+    let text = response.text();
     
     try {
+      // Remove markdown code block markers if present
+      text = text.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+      // Trim any whitespace
+      text = text.trim();
+      
       const explanation = JSON.parse(text);
+      
+      // Validate the structure matches our type
+      if (!explanation.executiveSummary || !explanation.analyticalBreakdown || 
+          !explanation.businessImpactAnalysis || !explanation.marketContext || 
+          !explanation.strategicOutlook) {
+        throw new Error('Invalid response structure');
+      }
+      
       return res.status(200).json(explanation);
     } catch (error) {
       console.error('Error parsing AI response:', error);
+      console.error('Raw response:', text);
       return res.status(500).json({ error: 'Failed to parse AI response' });
     }
   } catch (error) {
