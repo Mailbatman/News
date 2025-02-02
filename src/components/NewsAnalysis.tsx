@@ -105,7 +105,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     searchTerm: ''
   });
   const [isExplanationOpen, setIsExplanationOpen] = useState(false);
-  const [explanation, setExplanation] = useState<string | null>(null);
+  const [explanation, setExplanation] = useState<any | null>(null);
   const [isExplaining, setIsExplaining] = useState(false);
 
   const handleExplainClick = async () => {
