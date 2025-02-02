@@ -111,6 +111,7 @@ Remember: Focus on delivering sophisticated market analysis while maintaining cl
         throw new Error('Invalid response structure');
       }
       
+      console.log('Parsed explanation output:', JSON.stringify(explanation, null, 2));
       return res.status(200).json(explanation);
     } catch (error) {
       console.error('Error parsing AI response:', error);
