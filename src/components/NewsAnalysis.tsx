@@ -125,7 +125,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
       }
       
       const data = await response.json();
-      setExplanation(data.explanation);
+      setExplanation(data);
     } catch (error) {
       console.error('Error getting explanation:', error);
       setExplanation('Failed to generate explanation. Please try again.');
