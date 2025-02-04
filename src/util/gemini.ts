@@ -22,7 +22,9 @@ export async function* analyzeNewsContent(content: string, company: string) {
     };
   }
 
-  const prompt = `You are an expert market and news analyst. Analyze the following news content about ${company} and provide a comprehensive assessment of their impact. Focus on identifying cause-and-effect relationships and distinguishing between business and market impacts.
+  const prompt = `You are an expert market and news analyst with deep experience in business impact analysis. Analyze the following news content about ${company} and provide a detailed, comprehensive assessment of their impact. Focus on identifying clear cause-and-effect relationships and distinguishing between business and market impacts.
+
+Your analysis should be thorough and detailed, with each point containing at least 2-3 sentences of explanation. Consider both immediate and potential long-term implications. When describing impacts, provide specific details and context rather than general statements.
 
 Format your response as a JSON object with these arrays:
 {
