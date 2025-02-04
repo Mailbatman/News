@@ -280,6 +280,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
     
+    // If we have processed articles but analysis failed (including timeout),
+    // return the articles with empty analysis
+    if (typeof processedArticles !== 'undefined' && processedArticles.length > 0) {
+      logApiEvent('api_partial_success', {
+        requestId,
+        articleCount: processedArticles.length,
+        error: error.message
+      });
+      
+      return res.status(200).json({
+        articles: processedArticles,
+        analysis: {
+          positivePoints: [],
+          negativePoints: [],
+          neutralPoints: [],
+          businessImpact: ['Analysis unavailable at the moment'],
+          marketImpact: []
+        },
+        error: error.name === 'AbortError' ? 
+          'Analysis timed out but articles are available' : 
+          'Analysis failed but articles are available'
+      });
+    }
+    
+    // If we have no articles at all, return appropriate error
     if (error.name === 'AbortError') {
       return res.status(504).json({
         error: 'Gateway Timeout',
