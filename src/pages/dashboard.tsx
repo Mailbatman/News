@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { APIDebugger } from '@/components/APIDebugger';
 import { useNewsCache } from '@/hooks/useNewsCache';
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
@@ -295,6 +296,11 @@ export default function Dashboard() {
                 )}
               </div>
             </div>
+          </MaterialCard>
+
+          {/* API Debugger */}
+          <MaterialCard elevation="medium" className="mb-6">
+            <APIDebugger />
           </MaterialCard>
 
           {/* Main Content Area */}

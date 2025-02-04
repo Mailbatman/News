@@ -15,6 +15,7 @@ model User {
   name       String
   createdAt  DateTime  @default(now())
   companies  Company[]
+  apiLogs    APILog[]
 }
 
 model Company {
@@ -26,4 +27,19 @@ model Company {
   updatedAt   DateTime @updatedAt
 
   @@index([userId])
+}
+
+model APILog {
+  id        String   @id @default(cuid())
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id])
+  timestamp DateTime @default(now())
+  endpoint  String
+  method    String
+  request   Json
+  response  Json?
+  error     Json?
+
+  @@index([userId])
+  @@index([timestamp])
 }
