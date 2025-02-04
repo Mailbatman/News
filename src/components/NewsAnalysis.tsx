@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { NewsExplanationDialog } from './NewsExplanationDialog';
 import { NewsPDFDocument } from './NewsPDF';
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
 import { MaterialButton } from "@/components/ui/material-button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,6 +13,7 @@ import { NewsArticle, NewsFilters as NewsFiltersType } from "@/types/news";
 import { filterArticles } from "@/util/newsCategories";
 import { Badge } from "@/components/ui/badge";
 import { useNewsStream } from "@/hooks/useNewsStream";
+import { AlertCircle, RefreshCcw, FileDown, BookOpen } from 'lucide-react';
 
 interface NewsAnalysisProps {
   company: string;
@@ -44,7 +45,7 @@ const AnalysisSection = ({
   bgColor,
   isLoading
 }: AnalysisSectionProps) => (
-  <MaterialCard elevation="low" className={`overflow-hidden ${bgColor}`}>
+  <MaterialCard elevation="low" className={`overflow-hidden ${bgColor} transition-all duration-200 hover:shadow-md`}>
     <div className="p-4">
       <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
         <span className="text-xl">{icon}</span>
@@ -59,15 +60,15 @@ const AnalysisSection = ({
           </>
         ) : points && points.length > 0 ? (
           points.map((point, pointIndex) => (
-            <li key={pointIndex} className="space-y-2">
+            <li key={pointIndex} className="space-y-2 transition-all duration-200 hover:bg-white/50 p-2 rounded-md">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">
                   {point.impact || point.observation}
                 </span>
                 <Badge variant="outline" className={
-                  point.confidence === 'High' ? 'bg-green-100' :
-                  point.confidence === 'Medium' ? 'bg-yellow-100' :
-                  'bg-gray-100'
+                  point.confidence === 'High' ? 'bg-green-100 text-green-800' :
+                  point.confidence === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
+                  'bg-gray-100 text-gray-800'
                 }>
                   {point.confidence}
                 </Badge>
@@ -99,7 +100,7 @@ const AnalysisSection = ({
 );
 
 export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
-  const { articles, analysis, isLoading, error, isStale } = useNewsStream(company, dateRange);
+  const { articles, analysis, isLoading, error, isStale, refetch } = useNewsStream(company, dateRange);
   const [filters, setFilters] = useState<NewsFiltersType>({
     categories: [],
     searchTerm: ''
@@ -107,9 +108,11 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   const [isExplanationOpen, setIsExplanationOpen] = useState(false);
   const [explanation, setExplanation] = useState<any | null>(null);
   const [isExplaining, setIsExplaining] = useState(false);
+  const [explanationError, setExplanationError] = useState<string | null>(null);
 
   const handleExplainClick = async () => {
     setIsExplaining(true);
+    setExplanationError(null);
     setIsExplanationOpen(true);
     try {
       const response = await fetch('/api/explain-news', {
@@ -121,25 +124,44 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
       });
       
       if (!response.ok) {
-        throw new Error('Failed to get explanation');
+        throw new Error(response.statusText || 'Failed to get explanation');
       }
       
       const data = await response.json();
+      if (!data) {
+        throw new Error('No explanation data received');
+      }
       setExplanation(data);
     } catch (error) {
       console.error('Error getting explanation:', error);
-      setExplanation('Failed to generate explanation. Please try again.');
+      setExplanationError(error instanceof Error ? error.message : 'Failed to generate explanation');
+      setExplanation(null);
     } finally {
       setIsExplaining(false);
     }
+  };
+
+  const handleRetry = () => {
+    refetch();
   };
 
   if (error) {
     return (
       <MaterialCard elevation="medium" className="p-6">
         <Alert variant="destructive">
-          <AlertDescription>
-            {error}. Please try refreshing the page or try again later.
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Error Loading News</AlertTitle>
+          <AlertDescription className="mt-2">
+            <p>{error}</p>
+            <MaterialButton
+              variant="outlined"
+              color="primary"
+              className="mt-4"
+              onClick={handleRetry}
+            >
+              <RefreshCcw className="mr-2 h-4 w-4" />
+              Retry
+            </MaterialButton>
           </AlertDescription>
         </Alert>
       </MaterialCard>
@@ -172,8 +194,19 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     return (
       <MaterialCard elevation="medium" className="p-6">
         <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>No News Found</AlertTitle>
           <AlertDescription>
-            No news articles found for the selected company. Please try a different company or check back later.
+            No news articles found for {company}. Please try a different company or check back later.
+            <MaterialButton
+              variant="outlined"
+              color="primary"
+              className="mt-4"
+              onClick={handleRetry}
+            >
+              <RefreshCcw className="mr-2 h-4 w-4" />
+              Retry
+            </MaterialButton>
           </AlertDescription>
         </Alert>
       </MaterialCard>
@@ -216,8 +249,19 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     return (
       <MaterialCard elevation="medium" className="p-6">
         <Alert>
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>No Analysis Available</AlertTitle>
           <AlertDescription>
             No analysis points available. This might be due to insufficient news content or an analysis error.
+            <MaterialButton
+              variant="outlined"
+              color="primary"
+              className="mt-4"
+              onClick={handleRetry}
+            >
+              <RefreshCcw className="mr-2 h-4 w-4" />
+              Retry Analysis
+            </MaterialButton>
           </AlertDescription>
         </Alert>
       </MaterialCard>
@@ -229,7 +273,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
       title: "Positive Sentiment",
       icon: "↗",
       points: safeAnalysis.positivePoints,
-      color: "primary",
+      color: "success",
       bgColor: "bg-green-50"
     },
     { 
@@ -272,8 +316,8 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
         {isStale && (
           <div className="mb-4">
             <Alert>
+              <RefreshCcw className="h-4 w-4 animate-spin" />
               <AlertDescription className="flex items-center gap-2">
-                <span className="animate-pulse">⟳</span>
                 Refreshing data in the background...
               </AlertDescription>
             </Alert>
@@ -290,8 +334,19 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                   color="primary"
                   onClick={handleExplainClick}
                   disabled={isLoading || isExplaining}
+                  className="flex items-center"
                 >
-                  {isExplaining ? 'Explaining...' : 'Explain the News'}
+                  {isExplaining ? (
+                    <>
+                      <RefreshCcw className="mr-2 h-4 w-4 animate-spin" />
+                      Explaining...
+                    </>
+                  ) : (
+                    <>
+                      <BookOpen className="mr-2 h-4 w-4" />
+                      Explain the News
+                    </>
+                  )}
                 </MaterialButton>
                 <PDFDownloadLink
                   document={
@@ -308,8 +363,19 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                       variant="outlined"
                       color="primary"
                       disabled={loading || isLoading}
+                      className="flex items-center"
                     >
-                      {loading ? 'Generating PDF...' : 'Export to PDF'}
+                      {loading ? (
+                        <>
+                          <RefreshCcw className="mr-2 h-4 w-4 animate-spin" />
+                          Generating PDF...
+                        </>
+                      ) : (
+                        <>
+                          <FileDown className="mr-2 h-4 w-4" />
+                          Export to PDF
+                        </>
+                      )}
                     </MaterialButton>
                   )}
                 </PDFDownloadLink>
@@ -322,7 +388,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                   title={section.title}
                   icon={section.icon}
                   points={section.points}
-                  color={section.color as "primary" | "secondary" | "error"}
+                  color={section.color as "primary" | "secondary" | "error" | "success"}
                   bgColor={section.bgColor}
                   isLoading={isLoading}
                 />
@@ -356,15 +422,18 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
       <MaterialCard elevation="medium" className="p-6">
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">Recent News Articles</h2>
+          <NewsFilters
+            filters={filters}
+            onFiltersChange={setFilters}
+            articles={articles}
+          />
           <div className="space-y-4">
-            {articles.length > 0 ? (
-              [...articles]
+            {filteredArticles.length > 0 ? (
+              filteredArticles
                 .sort((a, b) => {
-                  // First sort by sentiment (positive first)
                   if (a.sentiment !== b.sentiment) {
                     return (b.sentiment || 0) - (a.sentiment || 0);
                   }
-                  // Then sort by date (newest first)
                   try {
                     const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
                     const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
@@ -381,11 +450,19 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                   }
                 })
                 .map((article, index) => (
-                <div key={index} className="p-4 border rounded-lg hover:bg-gray-50">
+                <div 
+                  key={index} 
+                  className="p-4 border rounded-lg transition-all duration-200 hover:bg-gray-50 hover:shadow-md"
+                >
                   <div className="flex items-start justify-between">
                     <div className="space-y-1">
                       <h3 className="font-medium">
-                        <a href={article.url} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600">
+                        <a 
+                          href={article.url} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="hover:text-blue-600 transition-colors duration-200"
+                        >
                           {article.title}
                         </a>
                       </h3>
@@ -420,7 +497,10 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
                         
                         <span className="mx-1">•</span>
                         <span className="font-medium">Sentiment:</span>
-                        <Badge variant={article.sentiment > 0 ? "success" : article.sentiment < 0 ? "destructive" : "outline"}>
+                        <Badge 
+                          variant={article.sentiment > 0 ? "success" : article.sentiment < 0 ? "destructive" : "outline"}
+                          className="transition-colors duration-200"
+                        >
                           {article.sentiment > 0 ? "Positive" : article.sentiment < 0 ? "Negative" : "Neutral"}
                         </Badge>
                         
@@ -445,6 +525,8 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
               ))
             ) : (
               <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>No Articles Found</AlertTitle>
                 <AlertDescription>
                   No articles match the selected filters. Try adjusting your filter criteria.
                 </AlertDescription>
@@ -459,6 +541,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
         onClose={() => setIsExplanationOpen(false)}
         explanation={explanation}
         isLoading={isExplaining}
+        error={explanationError}
       />
     </div>
   );

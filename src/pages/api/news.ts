@@ -13,14 +13,27 @@ export const config = {
   },
 };
 
-
+// Enhanced logging utility
+const logApiEvent = (eventType: string, data: any) => {
+  const timestamp = new Date().toISOString();
+  console.log(JSON.stringify({
+    timestamp,
+    eventType,
+    ...data
+  }));
+};
 
 const fetchNewsApiAi = async (query: string, dateRange: string, categories?: string | string[]) => {
-  // Add timeout to fetch
+  const requestId = Math.random().toString(36).substring(7);
+  logApiEvent('newsapi_request_start', { requestId, query, dateRange });
+
+  // Increased timeout to 120 seconds
   const controller = new AbortController();
   const timeout = setTimeout(() => {
     controller.abort();
-  }, 60000); // 60 second timeout
+    logApiEvent('newsapi_request_timeout', { requestId, query, dateRange });
+  }, 120000);
+
   const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
   const fromDate = new Date();
   fromDate.setDate(fromDate.getDate() - daysToSubtract);
@@ -48,15 +61,17 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
     includeArticleSentiment: true
   };
 
-  console.log('NewsAPI Request Parameters:', {
+  logApiEvent('newsapi_request_params', {
+    requestId,
     url: 'https://eventregistry.org/api/v1/article/getArticles',
-    query: query,
-    dateRange: dateRange,
+    query,
+    dateRange,
     dateStart: params.dateStart,
     hasApiKey: !!process.env.NEWSAPI_AI_KEY
   });
 
   try {
+    const startTime = Date.now();
     const response = await fetch('https://eventregistry.org/api/v1/article/getArticles', {
       method: 'POST',
       headers: {
@@ -67,51 +82,101 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
       signal: controller.signal
     });
     
-    // Clear the timeout since the request completed
     clearTimeout(timeout);
+    const responseTime = Date.now() - startTime;
+    
+    logApiEvent('newsapi_response_received', {
+      requestId,
+      status: response.status,
+      responseTime,
+      headers: Object.fromEntries(response.headers.entries())
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('NewsAPI Error Response:', {
+      logApiEvent('newsapi_error_response', {
+        requestId,
         status: response.status,
         statusText: response.statusText,
-        headers: Object.fromEntries(response.headers.entries()),
-        body: errorText
+        errorText
       });
       throw new Error(`NewsAPI.ai error: ${response.status}. Details: ${errorText}`);
     }
 
     const data = await response.json();
     
-    // Log successful response structure
-    console.log('NewsAPI Success Response Structure:', {
-      hasArticles: !!data.articles,
-      totalResults: data.articles?.results?.length || 0,
-      firstArticleTitle: data.articles?.results?.[0]?.title || null
+    logApiEvent('newsapi_success_response', {
+      requestId,
+      articleCount: data.articles?.results?.length || 0,
+      responseTime
     });
     
     return data;
   } catch (error: any) {
-    // Clear the timeout in case of error
     clearTimeout(timeout);
     
-    console.error('NewsAPI Request Failed:', {
-      error: error.message,
-      stack: error.stack,
-      query: query,
-      dateRange: dateRange
+    logApiEvent('newsapi_request_failed', {
+      requestId,
+      errorMessage: error.message,
+      errorStack: error.stack,
+      query,
+      dateRange
     });
     throw error;
   }
 };
 
+const processArticle = (article: any): NewsArticle => {
+  try {
+    return {
+      title: article.title || '',
+      description: article.description || '',
+      url: article.url || '',
+      publishedAt: article.dateTime || new Date().toISOString(),
+      source: article.source?.title || (article.url ? new URL(article.url).hostname.replace('www.', '') : 'Unknown Source'),
+      category: categorizeNews(article) || 'Other',
+      relevanceScore: calculateRelevanceScore(article) || 0,
+      sentiment: article.sentiment || 0,
+      location: article.location || null,
+      industry: article.categories?.filter((c: any) => c.type === 'industry')?.[0]?.label || null
+    };
+  } catch (error) {
+    logApiEvent('article_processing_error', {
+      error: error instanceof Error ? error.message : 'Unknown error',
+      articleTitle: article.title
+    });
+    return {
+      title: article.title || 'Untitled',
+      description: article.body || article.description || 'No description available',
+      url: article.url || '#',
+      publishedAt: article.dateTime || new Date().toISOString(),
+      source: 'Unknown Source',
+      category: 'Other',
+      relevanceScore: 0,
+      sentiment: 0,
+      location: null,
+      industry: null
+    };
+  }
+};
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const requestId = Math.random().toString(36).substring(7);
+  const startTime = Date.now();
+
+  logApiEvent('api_request_start', {
+    requestId,
+    method: req.method,
+    query: req.query,
+    headers: req.headers
+  });
 
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
   
   if (req.method !== 'GET') {
+    logApiEvent('api_method_not_allowed', { requestId, method: req.method });
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
@@ -119,12 +184,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const { data: { user }, error: authError } = await supabase.auth.getUser();
 
   if (authError || !user) {
+    logApiEvent('api_authentication_failed', { requestId, error: authError });
     return res.status(401).json({ error: 'Authentication required' });
   }
 
   const { company } = req.query;
 
   if (!company) {
+    logApiEvent('api_missing_parameter', { requestId, parameter: 'company' });
     return res.status(400).json({ error: 'Company parameter is required' });
   }
 
@@ -148,6 +215,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const data = await fetchNewsApiAi(searchQuery, dateRange, categories);
 
     if (!data.articles || !data.articles.results || data.articles.results.length === 0) {
+      logApiEvent('api_no_articles_found', { requestId, company: searchQuery });
       return res.status(200).json({ 
         articles: [],
         analysis: {
@@ -160,46 +228,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    // Process articles with enhanced metadata and handle potential errors
-    const processedArticles: NewsArticle[] = data.articles.results.map((article: any) => {
-      try {
-        return {
-          title: article.title || '',
-          description: article.description || '',
-          url: article.url || '',
-          publishedAt: article.dateTime || new Date().toISOString(),
-          source: article.source?.title || (article.url ? new URL(article.url).hostname.replace('www.', '') : 'Unknown Source'),
-          category: categorizeNews(article) || 'Other',
-          relevanceScore: calculateRelevanceScore(article) || 0,
-          sentiment: article.sentiment || 0,
-          location: article.location || null,
-          industry: article.categories?.filter((c: any) => c.type === 'industry')?.[0]?.label || null
-        };
-      } catch (error) {
-        console.error('Error processing article:', error);
-        // Return a safe fallback object that matches the NewsArticle interface
-        return {
-          title: article.title || 'Untitled',
-          description: article.body || article.description || 'No description available',
-          url: article.url || '#',
-          publishedAt: article.dateTime || new Date().toISOString(),
-          source: 'Unknown Source',
-          category: 'Other',
-          relevanceScore: 0,
-          sentiment: 0,
-          location: null,
-          industry: null
-        };
-      }
-    });
+    const processedArticles: NewsArticle[] = data.articles.results.map(processArticle);
 
-    // Prepare content for analysis
     const articlesContent = processedArticles
       .map(article => `${article.title}\n${article.description}`)
       .join('\n\n')
       .slice(0, 5000);
 
     if (!articlesContent) {
+      logApiEvent('api_no_content_for_analysis', { requestId });
       return res.status(200).json({ 
         articles: processedArticles,
         analysis: {
@@ -212,9 +249,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    // Perform analysis
     const analysis = await analyzeNewsContent(articlesContent, searchQuery).next();
     
+    const responseTime = Date.now() - startTime;
+    logApiEvent('api_request_complete', {
+      requestId,
+      responseTime,
+      articleCount: processedArticles.length
+    });
+
     return res.status(200).json({
       articles: processedArticles,
       analysis: analysis.value,
@@ -222,15 +265,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
 
   } catch (error: any) {
-    console.error('API Error:', {
-      message: error.message,
-      stack: error.stack,
+    const responseTime = Date.now() - startTime;
+    logApiEvent('api_request_error', {
+      requestId,
+      errorMessage: error.message,
+      errorStack: error.stack,
+      responseTime
     });
     
     if (error.message.includes('Rate limit')) {
       return res.status(429).json({ 
         error: 'Too many requests',
         message: 'Please try again later'
+      });
+    }
+    
+    if (error.name === 'AbortError') {
+      return res.status(504).json({
+        error: 'Gateway Timeout',
+        message: 'The request took too long to complete'
       });
     }
     
