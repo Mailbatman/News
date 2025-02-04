@@ -32,7 +32,7 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
   const timeout = setTimeout(() => {
     controller.abort();
     logApiEvent('newsapi_request_timeout', { requestId, query, dateRange });
-  }, 120000);
+  }, 110000); // Reduced to 110 seconds to ensure we respond before Vercel's 120s limit
 
   const daysToSubtract = dateRange === 'day' ? 1 : dateRange === 'week' ? 7 : 30;
   const fromDate = new Date();

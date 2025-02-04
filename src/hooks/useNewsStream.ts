@@ -25,9 +25,28 @@ export function useNewsStream(company: string, dateRange?: string) {
   const [state, setState] = useState<NewsStreamState>({
     articles: [],
     analysis: initialAnalysis,
-    isLoading: false, // Changed to false initially
+    isLoading: false,
     error: null,
   });
+
+  const refetch = async () => {
+    if (!company) return;
+    
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
+    const controller = new AbortController();
+    
+    try {
+      await fetchFreshData(controller.signal);
+    } catch (error: any) {
+      setState(prev => ({
+        ...prev,
+        error: error.message,
+        isLoading: false,
+      }));
+    }
+    
+    return () => controller.abort();
+  };
 
   // Function to fetch fresh data
   const fetchFreshData = async (signal: AbortSignal) => {
@@ -133,5 +152,8 @@ export function useNewsStream(company: string, dateRange?: string) {
     };
   }, [company, dateRange]);
 
-  return state;
+  return {
+    ...state,
+    refetch
+  };
 }
