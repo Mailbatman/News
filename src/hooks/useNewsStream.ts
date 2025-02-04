@@ -21,12 +21,32 @@ const initialAnalysis: NewsAnalysis = {
 };
 
 export function useNewsStream(company: string, dateRange?: string) {
+  const { getCachedNews, setCachedNews, setRevalidating } = useNewsCache();
   const [state, setState] = useState<NewsStreamState>({
     articles: [],
     analysis: initialAnalysis,
     isLoading: false,
     error: null,
   });
+
+  const refetch = async () => {
+    if (!company) return;
+    
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
+    const controller = new AbortController();
+    
+    try {
+      await fetchFreshData(controller.signal);
+    } catch (error: any) {
+      setState(prev => ({
+        ...prev,
+        error: error.message,
+        isLoading: false,
+      }));
+    }
+    
+    return () => controller.abort();
+  };
 
   // Function to fetch fresh data
   const fetchFreshData = async (signal: AbortSignal) => {
@@ -39,6 +59,7 @@ export function useNewsStream(company: string, dateRange?: string) {
       return;
     }
 
+    // Reset error state when starting a new fetch
     setState(prev => ({
       ...prev,
       isLoading: true,
@@ -64,10 +85,20 @@ export function useNewsStream(company: string, dateRange?: string) {
       }
 
       const data = await response.json();
+      
+      // Ensure we have arrays even if the API returns null/undefined
+      const articles = Array.isArray(data.articles) ? data.articles : [];
+      const analysis = data.analysis || initialAnalysis;
+      
+      // Update cache with fresh data
+      setCachedNews(company, {
+        articles,
+        analysis,
+      });
 
       setState({
-        articles: data.articles,
-        analysis: data.analysis,
+        articles,
+        analysis,
         isLoading: false,
         error: null,
         isStale: false,
@@ -81,26 +112,9 @@ export function useNewsStream(company: string, dateRange?: string) {
         error: error.message,
         isLoading: false,
       }));
+    } finally {
+      setRevalidating(company, false);
     }
-  };
-
-  const refetch = async () => {
-    if (!company) return;
-    
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
-    const controller = new AbortController();
-    
-    try {
-      await fetchFreshData(controller.signal);
-    } catch (error: any) {
-      setState(prev => ({
-        ...prev,
-        error: error.message,
-        isLoading: false,
-      }));
-    }
-    
-    return () => controller.abort();
   };
 
   useEffect(() => {
@@ -109,8 +123,33 @@ export function useNewsStream(company: string, dateRange?: string) {
     const controller = new AbortController();
     const { signal } = controller;
 
-    // Always fetch fresh data
-    fetchFreshData(signal);
+    const loadData = async () => {
+      // Try to get data from cache
+      const { data: cachedData, isStale } = getCachedNews(company);
+
+      if (cachedData) {
+        // Immediately return cached data
+        setState({
+          articles: cachedData.articles || [],
+          analysis: cachedData.analysis || initialAnalysis,
+          isLoading: false,
+          error: null,
+          isStale,
+        });
+
+        // If data is stale, revalidate in the background
+        if (isStale && !cachedData.isRevalidating) {
+          setRevalidating(company, true);
+          fetchFreshData(signal);
+        }
+      } else {
+        // No cache available, fetch fresh data
+        setState(prev => ({ ...prev, isLoading: true, error: null }));
+        await fetchFreshData(signal);
+      }
+    };
+
+    loadData();
 
     return () => {
       controller.abort();

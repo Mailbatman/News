@@ -190,7 +190,8 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   // Apply filters to the articles
   const filteredArticles = filterArticles(articles, filters);
 
-  if ((!analysis || Object.keys(analysis).length === 0) && !isLoading) {
+  // Only show "No News Found" if there are no articles
+  if (!articles?.length && !isLoading) {
     return (
       <MaterialCard elevation="medium" className="p-6">
         <Alert>
