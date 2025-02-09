@@ -49,6 +49,9 @@ interface NewsExplanationDialogProps {
   error: string | null;
 }
 
+const hasContent = (text?: string) => text && text.trim().length > 0;
+const hasArrayContent = (arr?: any[]) => arr && arr.length > 0;
+
 export function NewsExplanationDialog({
   isOpen,
   onClose,
@@ -93,134 +96,184 @@ export function NewsExplanationDialog({
             </Alert>
           ) : explanation && isValidExplanation(explanation) ? (
             <div className="space-y-6">
-              <Card className="p-4 transition-all duration-200 hover:shadow-md">
-                <h3 className="font-semibold text-lg mb-3 text-primary">Executive Summary</h3>
-                <div className="space-y-2">
-                  <p className="text-sm leading-relaxed">{explanation.executiveSummary.overview}</p>
-                  <p className="text-sm leading-relaxed">{explanation.executiveSummary.strategicSignificance}</p>
-                  <p className="text-sm leading-relaxed">{explanation.executiveSummary.stakeholderImplications}</p>
-                </div>
-              </Card>
+              {(hasContent(explanation.executiveSummary.overview) ||
+                hasContent(explanation.executiveSummary.strategicSignificance) ||
+                hasContent(explanation.executiveSummary.stakeholderImplications)) && (
+                <Card className="p-4 transition-all duration-200 hover:shadow-md">
+                  <h3 className="font-semibold text-lg mb-3 text-primary">Executive Summary</h3>
+                  <div className="space-y-2">
+                    {hasContent(explanation.executiveSummary.overview) && (
+                      <p className="text-sm leading-relaxed">{explanation.executiveSummary.overview}</p>
+                    )}
+                    {hasContent(explanation.executiveSummary.strategicSignificance) && (
+                      <p className="text-sm leading-relaxed">{explanation.executiveSummary.strategicSignificance}</p>
+                    )}
+                    {hasContent(explanation.executiveSummary.stakeholderImplications) && (
+                      <p className="text-sm leading-relaxed">{explanation.executiveSummary.stakeholderImplications}</p>
+                    )}
+                  </div>
+                </Card>
+              )}
 
-              <Card className="p-4 transition-all duration-200 hover:shadow-md">
-                <h3 className="font-semibold text-lg mb-3 text-primary">Analytical Breakdown</h3>
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-medium text-green-600">Positive Developments</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.analyticalBreakdown.positiveDevelopments.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
+              {(hasArrayContent(explanation.analyticalBreakdown.positiveDevelopments) ||
+                hasArrayContent(explanation.analyticalBreakdown.risksAndChallenges) ||
+                hasArrayContent(explanation.analyticalBreakdown.neutralFactors)) && (
+                <Card className="p-4 transition-all duration-200 hover:shadow-md">
+                  <h3 className="font-semibold text-lg mb-3 text-primary">Analytical Breakdown</h3>
+                  <div className="space-y-4">
+                    {hasArrayContent(explanation.analyticalBreakdown.positiveDevelopments) && (
+                      <div>
+                        <h4 className="font-medium text-green-600">Positive Developments</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.analyticalBreakdown.positiveDevelopments.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {hasArrayContent(explanation.analyticalBreakdown.risksAndChallenges) && (
+                      <div>
+                        <h4 className="font-medium text-red-600">Risks & Challenges</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.analyticalBreakdown.risksAndChallenges.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {hasArrayContent(explanation.analyticalBreakdown.neutralFactors) && (
+                      <div>
+                        <h4 className="font-medium text-gray-600">Neutral Factors</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.analyticalBreakdown.neutralFactors.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <h4 className="font-medium text-red-600">Risks & Challenges</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.analyticalBreakdown.risksAndChallenges.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-gray-600">Neutral Factors</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.analyticalBreakdown.neutralFactors.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </Card>
+                </Card>
+              )}
 
-              <Card className="p-4 transition-all duration-200 hover:shadow-md">
-                <h3 className="font-semibold text-lg mb-3 text-primary">Business Impact Analysis</h3>
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-medium text-blue-600">Operational Implications</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.businessImpactAnalysis.operationalImplications.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
+              {(hasArrayContent(explanation.businessImpactAnalysis.operationalImplications) ||
+                hasArrayContent(explanation.businessImpactAnalysis.strategicShifts) ||
+                hasArrayContent(explanation.businessImpactAnalysis.quantifiableOutcomes)) && (
+                <Card className="p-4 transition-all duration-200 hover:shadow-md">
+                  <h3 className="font-semibold text-lg mb-3 text-primary">Business Impact Analysis</h3>
+                  <div className="space-y-4">
+                    {hasArrayContent(explanation.businessImpactAnalysis.operationalImplications) && (
+                      <div>
+                        <h4 className="font-medium text-blue-600">Operational Implications</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.businessImpactAnalysis.operationalImplications.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {hasArrayContent(explanation.businessImpactAnalysis.strategicShifts) && (
+                      <div>
+                        <h4 className="font-medium text-blue-600">Strategic Shifts</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.businessImpactAnalysis.strategicShifts.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {hasArrayContent(explanation.businessImpactAnalysis.quantifiableOutcomes) && (
+                      <div>
+                        <h4 className="font-medium text-blue-600">Quantifiable Outcomes</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.businessImpactAnalysis.quantifiableOutcomes.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <h4 className="font-medium text-blue-600">Strategic Shifts</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.businessImpactAnalysis.strategicShifts.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-blue-600">Quantifiable Outcomes</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.businessImpactAnalysis.quantifiableOutcomes.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </Card>
+                </Card>
+              )}
 
-              <Card className="p-4 transition-all duration-200 hover:shadow-md">
-                <h3 className="font-semibold text-lg mb-3 text-primary">Market Context</h3>
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-medium text-purple-600">Market Trends</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.marketContext.marketTrends.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
+              {(hasArrayContent(explanation.marketContext.marketTrends) ||
+                hasArrayContent(explanation.marketContext.competitiveImplications) ||
+                hasArrayContent(explanation.marketContext.industryRamifications)) && (
+                <Card className="p-4 transition-all duration-200 hover:shadow-md">
+                  <h3 className="font-semibold text-lg mb-3 text-primary">Market Context</h3>
+                  <div className="space-y-4">
+                    {hasArrayContent(explanation.marketContext.marketTrends) && (
+                      <div>
+                        <h4 className="font-medium text-purple-600">Market Trends</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.marketContext.marketTrends.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {hasArrayContent(explanation.marketContext.competitiveImplications) && (
+                      <div>
+                        <h4 className="font-medium text-purple-600">Competitive Implications</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.marketContext.competitiveImplications.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {hasArrayContent(explanation.marketContext.industryRamifications) && (
+                      <div>
+                        <h4 className="font-medium text-purple-600">Industry Ramifications</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.marketContext.industryRamifications.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <h4 className="font-medium text-purple-600">Competitive Implications</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.marketContext.competitiveImplications.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-purple-600">Industry Ramifications</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.marketContext.industryRamifications.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </Card>
+                </Card>
+              )}
 
-              <Card className="p-4 transition-all duration-200 hover:shadow-md">
-                <h3 className="font-semibold text-lg mb-3 text-primary">Strategic Outlook</h3>
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="font-medium text-orange-600">Key Metrics to Monitor</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.strategicOutlook.keyMetrics.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
+              {(hasArrayContent(explanation.strategicOutlook.keyMetrics) ||
+                hasArrayContent(explanation.strategicOutlook.potentialScenarios) ||
+                hasArrayContent(explanation.strategicOutlook.criticalFactors)) && (
+                <Card className="p-4 transition-all duration-200 hover:shadow-md">
+                  <h3 className="font-semibold text-lg mb-3 text-primary">Strategic Outlook</h3>
+                  <div className="space-y-4">
+                    {hasArrayContent(explanation.strategicOutlook.keyMetrics) && (
+                      <div>
+                        <h4 className="font-medium text-orange-600">Key Metrics to Monitor</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.strategicOutlook.keyMetrics.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {hasArrayContent(explanation.strategicOutlook.potentialScenarios) && (
+                      <div>
+                        <h4 className="font-medium text-orange-600">Potential Scenarios</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.strategicOutlook.potentialScenarios.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {hasArrayContent(explanation.strategicOutlook.criticalFactors) && (
+                      <div>
+                        <h4 className="font-medium text-orange-600">Critical Factors</h4>
+                        <ul className="list-disc pl-5 mt-1 space-y-1">
+                          {explanation.strategicOutlook.criticalFactors.map((item, i) => (
+                            <li key={i} className="text-sm leading-relaxed">{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <h4 className="font-medium text-orange-600">Potential Scenarios</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.strategicOutlook.potentialScenarios.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-orange-600">Critical Factors</h4>
-                    <ul className="list-disc pl-5 mt-1 space-y-1">
-                      {explanation.strategicOutlook.criticalFactors.map((item, i) => (
-                        <li key={i} className="text-sm leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </Card>
+                </Card>
+              )}
             </div>
           ) : (
             <Alert>
