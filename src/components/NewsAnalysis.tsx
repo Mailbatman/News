@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { NewsExplanationSection } from './NewsExplanationSection';
@@ -14,6 +12,7 @@ import { filterArticles } from "@/util/newsCategories";
 import { Badge } from "@/components/ui/badge";
 import { useNewsStream } from "@/hooks/useNewsStream";
 import { AlertCircle, RefreshCcw, FileDown, BookOpen } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface NewsAnalysisProps {
   company: string;
@@ -105,20 +104,20 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     categories: [],
     searchTerm: ''
   });
-  const [isExplanationOpen, setIsExplanationOpen] = useState(false);
   const [explanation, setExplanation] = useState<any | null>(null);
   const [isExplaining, setIsExplaining] = useState(false);
   const [explanationError, setExplanationError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("analysis");
 
   const handleExplainClick = async () => {
+    if (explanation) {
+      setActiveTab("explanation");
+      return;
+    }
+
     setIsExplaining(true);
     setExplanationError(null);
     
-    // Scroll to explanation section if it exists
-    const explanationSection = document.getElementById('news-explanation');
-    if (explanationSection) {
-      explanationSection.scrollIntoView({ behavior: 'smooth' });
-    }
     try {
       const response = await fetch('/api/explain-news', {
         method: 'POST',
@@ -137,6 +136,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
         throw new Error('No explanation data received');
       }
       setExplanation(data);
+      setActiveTab("explanation");
     } catch (error) {
       console.error('Error getting explanation:', error);
       setExplanationError(error instanceof Error ? error.message : 'Failed to generate explanation');
@@ -317,7 +317,6 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
 
   return (
     <div className="space-y-6">
-      {/* Analysis */}
       <MaterialCard elevation="medium" className="p-6">
         {isStale && (
           <div className="mb-4">
@@ -329,102 +328,130 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
             </Alert>
           </div>
         )}
-        <div className="space-y-6">
-          {/* Summarized News */}
+
+        <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-xl font-semibold">Summarised News</h2>
-                <p className="text-sm text-muted-foreground mt-1">Analysis of news from the last 24 hours</p>
-              </div>
-              <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold">News Analysis</h2>
+            <p className="text-sm text-muted-foreground mt-1">Analysis of news from the last 24 hours</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <MaterialButton
+              variant="outlined"
+              color="primary"
+              onClick={handleExplainClick}
+              disabled={isLoading || isExplaining}
+              className="flex items-center"
+            >
+              {isExplaining ? (
+                <>
+                  <RefreshCcw className="mr-2 h-4 w-4 animate-spin" />
+                  Explaining...
+                </>
+              ) : (
+                <>
+                  <BookOpen className="mr-2 h-4 w-4" />
+                  {explanation ? "View Explanation" : "Explain the News"}
+                </>
+              )}
+            </MaterialButton>
+            <PDFDownloadLink
+              document={
+                <NewsPDFDocument
+                  companyName={company}
+                  news={articles}
+                  analysis={safeAnalysis}
+                />
+              }
+              fileName={`${company}-news-analysis.pdf`}
+            >
+              {({ loading }) => (
                 <MaterialButton
                   variant="outlined"
                   color="primary"
-                  onClick={handleExplainClick}
-                  disabled={isLoading || isExplaining}
+                  disabled={loading || isLoading}
                   className="flex items-center"
                 >
-                  {isExplaining ? (
+                  {loading ? (
                     <>
                       <RefreshCcw className="mr-2 h-4 w-4 animate-spin" />
-                      Explaining...
+                      Generating PDF...
                     </>
                   ) : (
                     <>
-                      <BookOpen className="mr-2 h-4 w-4" />
-                      Explain the News
+                      <FileDown className="mr-2 h-4 w-4" />
+                      Export to PDF
                     </>
                   )}
                 </MaterialButton>
-                <PDFDownloadLink
-                  document={
-                    <NewsPDFDocument
-                      companyName={company}
-                      news={articles}
-                      analysis={safeAnalysis}
-                    />
-                  }
-                  fileName={`${company}-news-analysis.pdf`}
-                >
-                  {({ loading }) => (
-                    <MaterialButton
-                      variant="outlined"
-                      color="primary"
-                      disabled={loading || isLoading}
-                      className="flex items-center"
-                    >
-                      {loading ? (
-                        <>
-                          <RefreshCcw className="mr-2 h-4 w-4 animate-spin" />
-                          Generating PDF...
-                        </>
-                      ) : (
-                        <>
-                          <FileDown className="mr-2 h-4 w-4" />
-                          Export to PDF
-                        </>
-                      )}
-                    </MaterialButton>
-                  )}
-                </PDFDownloadLink>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {sentimentSections.map((section, index) => (
-                <AnalysisSection 
-                  key={index}
-                  title={section.title}
-                  icon={section.icon}
-                  points={section.points}
-                  color={section.color as "primary" | "secondary" | "error" | "success"}
-                  bgColor={section.bgColor}
-                  isLoading={isLoading}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Business and Market Impact */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold">Business and Market Impact</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {impactSections.map((section, index) => (
-                <AnalysisSection 
-                  key={index}
-                  title={section.title}
-                  icon={section.icon}
-                  points={section.points}
-                  color={section.color as "primary" | "secondary" | "error"}
-                  bgColor={section.bgColor}
-                  isLoading={isLoading}
-                />
-              ))}
-            </div>
+              )}
+            </PDFDownloadLink>
           </div>
         </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="mb-4">
+            <TabsTrigger value="analysis">News Analysis</TabsTrigger>
+            <TabsTrigger 
+              value="explanation" 
+              disabled={!explanation && !isExplaining}
+              onClick={() => {
+                if (!explanation && !isExplaining) {
+                  handleExplainClick();
+                }
+              }}
+            >
+              Explain the News
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="analysis" className="space-y-6">
+            {/* Summarized News */}
+            <div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {sentimentSections.map((section, index) => (
+                  <AnalysisSection 
+                    key={index}
+                    title={section.title}
+                    icon={section.icon}
+                    points={section.points}
+                    color={section.color as "primary" | "secondary" | "error" | "success"}
+                    bgColor={section.bgColor}
+                    isLoading={isLoading}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Business and Market Impact */}
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-semibold">Business and Market Impact</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {impactSections.map((section, index) => (
+                  <AnalysisSection 
+                    key={index}
+                    title={section.title}
+                    icon={section.icon}
+                    points={section.points}
+                    color={section.color as "primary" | "secondary" | "error"}
+                    bgColor={section.bgColor}
+                    isLoading={isLoading}
+                  />
+                ))}
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="explanation">
+            <NewsExplanationSection
+              explanation={explanation}
+              isLoading={isExplaining}
+              error={explanationError}
+              onRetry={handleExplainClick}
+            />
+          </TabsContent>
+        </Tabs>
       </MaterialCard>
 
       {/* Recent News Articles */}
@@ -544,21 +571,6 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
           </div>
         </div>
       </MaterialCard>
-
-      {/* Detailed News Explanation */}
-      {(isExplaining || explanation || explanationError) && (
-        <MaterialCard elevation="medium" className="p-6" id="news-explanation">
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Detailed News Explanation</h2>
-            <NewsExplanationSection
-              explanation={explanation}
-              isLoading={isExplaining}
-              error={explanationError}
-              onRetry={handleExplainClick}
-            />
-          </div>
-        </MaterialCard>
-      )}
     </div>
   );
 }
