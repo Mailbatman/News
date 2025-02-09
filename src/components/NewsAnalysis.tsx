@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { PDFDownloadLink } from '@react-pdf/renderer';
-import { NewsExplanationDialog } from './NewsExplanationDialog';
+import { NewsExplanationSection } from './NewsExplanationSection';
 import { NewsPDFDocument } from './NewsPDF';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { MaterialCard } from "@/components/ui/material-card";
@@ -113,7 +113,12 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   const handleExplainClick = async () => {
     setIsExplaining(true);
     setExplanationError(null);
-    setIsExplanationOpen(true);
+    
+    // Scroll to explanation section if it exists
+    const explanationSection = document.getElementById('news-explanation');
+    if (explanationSection) {
+      explanationSection.scrollIntoView({ behavior: 'smooth' });
+    }
     try {
       const response = await fetch('/api/explain-news', {
         method: 'POST',
@@ -540,13 +545,20 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
         </div>
       </MaterialCard>
 
-      <NewsExplanationDialog
-        isOpen={isExplanationOpen}
-        onClose={() => setIsExplanationOpen(false)}
-        explanation={explanation}
-        isLoading={isExplaining}
-        error={explanationError}
-      />
+      {/* Detailed News Explanation */}
+      {(isExplaining || explanation || explanationError) && (
+        <MaterialCard elevation="medium" className="p-6" id="news-explanation">
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold">Detailed News Explanation</h2>
+            <NewsExplanationSection
+              explanation={explanation}
+              isLoading={isExplaining}
+              error={explanationError}
+              onRetry={handleExplainClick}
+            />
+          </div>
+        </MaterialCard>
+      )}
     </div>
   );
 }
