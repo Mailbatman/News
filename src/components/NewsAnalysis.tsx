@@ -109,9 +109,8 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   const [explanationError, setExplanationError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("analysis");
 
-  const handleExplainClick = async () => {
+  const fetchExplanation = async () => {
     if (explanation) {
-      setActiveTab("explanation");
       return;
     }
 
@@ -136,7 +135,6 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
         throw new Error('No explanation data received');
       }
       setExplanation(data);
-      setActiveTab("explanation");
     } catch (error) {
       console.error('Error getting explanation:', error);
       setExplanationError(error instanceof Error ? error.message : 'Failed to generate explanation');
@@ -335,25 +333,6 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
             <p className="text-sm text-muted-foreground mt-1">Analysis of news from the last 24 hours</p>
           </div>
           <div className="flex items-center gap-2">
-            <MaterialButton
-              variant="outlined"
-              color="primary"
-              onClick={handleExplainClick}
-              disabled={isLoading || isExplaining}
-              className="flex items-center"
-            >
-              {isExplaining ? (
-                <>
-                  <RefreshCcw className="mr-2 h-4 w-4 animate-spin" />
-                  Explaining...
-                </>
-              ) : (
-                <>
-                  <BookOpen className="mr-2 h-4 w-4" />
-                  {explanation ? "View Explanation" : "Explain the News"}
-                </>
-              )}
-            </MaterialButton>
             <PDFDownloadLink
               document={
                 <NewsPDFDocument
@@ -388,19 +367,20 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs 
+          value={activeTab} 
+          onValueChange={(value) => {
+            if (value === "explanation" && !explanation && !isExplaining) {
+              fetchExplanation();
+            }
+            setActiveTab(value);
+          }} 
+          className="w-full"
+        >
           <TabsList className="mb-4">
             <TabsTrigger value="analysis">News Analysis</TabsTrigger>
-            <TabsTrigger 
-              value="explanation" 
-              disabled={!explanation && !isExplaining}
-              onClick={() => {
-                if (!explanation && !isExplaining) {
-                  handleExplainClick();
-                }
-              }}
-            >
-              Explain the News
+            <TabsTrigger value="explanation">
+              {isExplaining ? "Generating..." : "Explain the News"}
             </TabsTrigger>
           </TabsList>
 
