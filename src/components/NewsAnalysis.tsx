@@ -328,7 +328,10 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
           {/* Summarized News */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold">Summarised News</h2>
+              <div>
+                <h2 className="text-xl font-semibold">Summarised News</h2>
+                <p className="text-sm text-muted-foreground mt-1">Analysis of news from the last 24 hours</p>
+              </div>
               <div className="flex items-center gap-2">
                 <MaterialButton
                   variant="outlined"
