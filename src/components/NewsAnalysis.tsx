@@ -109,6 +109,37 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   const [explanationError, setExplanationError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("analysis");
 
+  const safeAnalysis = {
+    positivePoints: (analysis?.positivePoints || []).map(point => ({
+      impact: point.impact || '',
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
+    })),
+    negativePoints: (analysis?.negativePoints || []).map(point => ({
+      impact: point.impact || '',
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
+    })),
+    neutralPoints: (analysis?.neutralPoints || []).map(point => ({
+      observation: point.observation || '',
+      confidence: point.confidence || 'Low'
+    })),
+    businessImpact: (analysis?.businessImpact || []).map(point => ({
+      impact: point.impact || '',
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
+    })),
+    marketImpact: (analysis?.marketImpact || []).map(point => ({
+      impact: point.impact || '',
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
+    }))
+  };
+
   const fetchExplanation = async () => {
     if (explanation) {
       return;
@@ -216,37 +247,6 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
       </MaterialCard>
     );
   }
-
-  const safeAnalysis = {
-    positivePoints: (analysis?.positivePoints || []).map(point => ({
-      impact: point.impact || '',
-      confidence: point.confidence || 'Low',
-      cause: point.cause,
-      effect: point.effect
-    })),
-    negativePoints: (analysis?.negativePoints || []).map(point => ({
-      impact: point.impact || '',
-      confidence: point.confidence || 'Low',
-      cause: point.cause,
-      effect: point.effect
-    })),
-    neutralPoints: (analysis?.neutralPoints || []).map(point => ({
-      observation: point.observation || '',
-      confidence: point.confidence || 'Low'
-    })),
-    businessImpact: (analysis?.businessImpact || []).map(point => ({
-      impact: point.impact || '',
-      confidence: point.confidence || 'Low',
-      cause: point.cause,
-      effect: point.effect
-    })),
-    marketImpact: (analysis?.marketImpact || []).map(point => ({
-      impact: point.impact || '',
-      confidence: point.confidence || 'Low',
-      cause: point.cause,
-      effect: point.effect
-    }))
-  };
 
   const hasNoContent = !isLoading && Object.values(safeAnalysis).every(arr => arr.length === 0);
   if (hasNoContent) {
@@ -428,7 +428,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
               explanation={explanation}
               isLoading={isExplaining}
               error={explanationError}
-              onRetry={handleExplainClick}
+              onRetry={fetchExplanation}
             />
           </TabsContent>
         </Tabs>
