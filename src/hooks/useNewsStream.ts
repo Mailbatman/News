@@ -7,8 +7,10 @@ import { NewsAnalysis } from '@/types/news';
 interface NewsStreamState {
   articles: NewsArticle[];
   analysis: NewsAnalysis;
-  isLoading: boolean;
-  error: string | null;
+  isLoadingArticles: boolean;
+  isLoadingAnalysis: boolean;
+  articlesError: string | null;
+  analysisError: string | null;
   isStale?: boolean;
 }
 
@@ -25,47 +27,68 @@ export function useNewsStream(company: string, dateRange?: string) {
   const [state, setState] = useState<NewsStreamState>({
     articles: [],
     analysis: initialAnalysis,
-    isLoading: false,
-    error: null,
+    isLoadingArticles: false,
+    isLoadingAnalysis: false,
+    articlesError: null,
+    analysisError: null,
   });
 
-  const refetch = async () => {
-    if (!company) return;
+  const refetchAnalysis = async () => {
+    if (!company || !state.articles.length) return;
     
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
-    const controller = new AbortController();
+    setState(prev => ({ ...prev, isLoadingAnalysis: true, analysisError: null }));
     
     try {
-      await fetchFreshData(controller.signal);
+      const response = await fetch(`/api/news/analysis`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          company,
+          articles: state.articles,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch analysis: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      const analysis = data.analysis || initialAnalysis;
+      
+      setState(prev => ({
+        ...prev,
+        analysis,
+        isLoadingAnalysis: false,
+        analysisError: null,
+      }));
+
+      // Update cache with new analysis
+      setCachedNews(company, {
+        articles: state.articles,
+        analysis,
+      });
     } catch (error: any) {
       setState(prev => ({
         ...prev,
-        error: error.message,
-        isLoading: false,
+        analysisError: error.message,
+        isLoadingAnalysis: false,
       }));
     }
-    
-    return () => controller.abort();
   };
 
-  // Function to fetch fresh data
-  const fetchFreshData = async (signal: AbortSignal) => {
-    if (!company?.trim()) {
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: 'Please enter a company name'
-      }));
-      return;
-    }
-
-    // Reset error state when starting a new fetch
-    setState(prev => ({
-      ...prev,
-      isLoading: true,
-      error: null
+  const refetchArticles = async () => {
+    if (!company) return;
+    
+    setState(prev => ({ 
+      ...prev, 
+      isLoadingArticles: true, 
+      articlesError: null,
+      isLoadingAnalysis: true,
+      analysisError: null 
     }));
-
+    
     try {
       const queryParams = new URLSearchParams({
         company: company,
@@ -73,7 +96,6 @@ export function useNewsStream(company: string, dateRange?: string) {
       });
 
       const response = await fetch(`/api/news?${queryParams}`, {
-        signal,
         headers: {
           'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
           'Pragma': 'no-cache',
@@ -81,36 +103,34 @@ export function useNewsStream(company: string, dateRange?: string) {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`Failed to fetch articles: ${response.statusText}`);
       }
 
       const data = await response.json();
-      
-      // Ensure we have arrays even if the API returns null/undefined
       const articles = Array.isArray(data.articles) ? data.articles : [];
       const analysis = data.analysis || initialAnalysis;
       
-      // Update cache with fresh data
       setCachedNews(company, {
         articles,
         analysis,
       });
 
-      setState({
-        articles,
-        analysis,
-        isLoading: false,
-        error: null,
-        isStale: false,
-      });
-    } catch (error: any) {
-      if (error.name === 'AbortError') {
-        return; // Request was aborted, ignore
-      }
       setState(prev => ({
         ...prev,
-        error: error.message,
-        isLoading: false,
+        articles,
+        analysis,
+        isLoadingArticles: false,
+        isLoadingAnalysis: false,
+        articlesError: null,
+        analysisError: null,
+        isStale: false,
+      }));
+    } catch (error: any) {
+      setState(prev => ({
+        ...prev,
+        articlesError: error.message,
+        isLoadingArticles: false,
+        isLoadingAnalysis: false,
       }));
     } finally {
       setRevalidating(company, false);
@@ -119,9 +139,6 @@ export function useNewsStream(company: string, dateRange?: string) {
 
   useEffect(() => {
     if (!company) return;
-
-    const controller = new AbortController();
-    const { signal } = controller;
 
     const loadData = async () => {
       // Try to get data from cache
@@ -132,32 +149,30 @@ export function useNewsStream(company: string, dateRange?: string) {
         setState({
           articles: cachedData.articles || [],
           analysis: cachedData.analysis || initialAnalysis,
-          isLoading: false,
-          error: null,
+          isLoadingArticles: false,
+          isLoadingAnalysis: false,
+          articlesError: null,
+          analysisError: null,
           isStale,
         });
 
         // If data is stale, revalidate in the background
         if (isStale && !cachedData.isRevalidating) {
           setRevalidating(company, true);
-          fetchFreshData(signal);
+          refetchArticles();
         }
       } else {
         // No cache available, fetch fresh data
-        setState(prev => ({ ...prev, isLoading: true, error: null }));
-        await fetchFreshData(signal);
+        refetchArticles();
       }
     };
 
     loadData();
-
-    return () => {
-      controller.abort();
-    };
   }, [company, dateRange]);
 
   return {
     ...state,
-    refetch
+    refetchArticles,
+    refetchAnalysis,
   };
 }
