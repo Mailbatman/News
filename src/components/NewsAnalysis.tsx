@@ -151,6 +151,13 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     }))
   };
 
+  // Clear explanation when company changes
+  useEffect(() => {
+    setExplanation(null);
+    setExplanationError(null);
+    setActiveTab("analysis");
+  }, [company]);
+
   const fetchExplanation = async () => {
     if (explanation) {
       return;
@@ -515,21 +522,36 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   );
 
   const renderLoadingStatus = () => {
-    if (isLoadingArticles || isLoadingAnalysis) {
+    if (isLoadingArticles || isLoadingAnalysis || isExplaining) {
       return (
-        <Alert className="mb-4">
-          <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
-          <AlertDescription>
-            {isLoadingArticles && !articles.length ? (
-              "Loading news articles..."
-            ) : isLoadingAnalysis && !analysis ? (
-              <>
+        <div className="space-y-2">
+          {isLoadingArticles && !articles.length && (
+            <Alert className="mb-2">
+              <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
+              <AlertDescription>
+                Loading news articles...
+              </AlertDescription>
+            </Alert>
+          )}
+          {isLoadingAnalysis && (
+            <Alert className="mb-2">
+              <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
+              <AlertDescription>
                 <div>AI Powered Analysis of News in progress...</div>
                 <div className="text-sm text-muted-foreground mt-1">This might take a few moments</div>
-              </>
-            ) : null}
-          </AlertDescription>
-        </Alert>
+              </AlertDescription>
+            </Alert>
+          )}
+          {isExplaining && (
+            <Alert className="mb-2">
+              <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
+              <AlertDescription>
+                <div>Generating news explanation...</div>
+                <div className="text-sm text-muted-foreground mt-1">Our AI is analyzing the insights</div>
+              </AlertDescription>
+            </Alert>
+          )}
+        </div>
       );
     }
     return null;
