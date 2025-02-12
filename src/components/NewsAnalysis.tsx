@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PDFDownloadLink } from '@react-pdf/renderer';
 import { NewsExplanationSection } from './NewsExplanationSection';
 import { NewsPDFDocument } from './NewsPDF';
