@@ -22,7 +22,18 @@ const initialAnalysis: NewsAnalysis = {
   marketImpact: [],
 };
 
+// Debounce utility
+const debounce = (func: Function, wait: number) => {
+  let timeout: NodeJS.Timeout;
+  return (...args: any[]) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func(...args), wait);
+  };
+};
+
 export function useNewsStream(company: string, dateRange?: string) {
+  // Add request tracking
+  const [pendingRequest, setPendingRequest] = useState<AbortController | null>(null);
   const { getCachedNews, setCachedNews, setRevalidating } = useNewsCache();
   const [state, setState] = useState<NewsStreamState>({
     articles: [],

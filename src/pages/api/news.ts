@@ -22,7 +22,18 @@ const logApiEvent = (eventType: string, data: any) => {
   }));
 };
 
+// Cache for in-flight requests
+const inFlightRequests: { [key: string]: Promise<any> } = {};
+
 const fetchNewsApiAi = async (query: string, dateRange: string, categories?: string | string[]) => {
+  // Create a cache key for this specific request
+  const cacheKey = `${query}-${dateRange}-${categories ? JSON.stringify(categories) : ''}`;
+  
+  // If there's already an in-flight request for this query, return its promise
+  if (inFlightRequests[cacheKey]) {
+    logApiEvent('newsapi_request_reused', { cacheKey });
+    return inFlightRequests[cacheKey];
+  }
   const requestId = Math.random().toString(36).substring(7);
   logApiEvent('newsapi_request_start', { requestId, query, dateRange });
 

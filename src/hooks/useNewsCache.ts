@@ -20,6 +20,8 @@ interface NewsCache {
 
 const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes in milliseconds
 const MAX_CACHE_ENTRIES = 50; // Maximum number of companies to cache
+const CLEANUP_INTERVAL = 5 * 60 * 1000; // Run cleanup every 5 minutes
+const MAX_ARTICLES_PER_COMPANY = 20; // Maximum number of articles to cache per company
 
 export function useNewsCache() {
   const [cache, setCache] = useState<NewsCache>({});
