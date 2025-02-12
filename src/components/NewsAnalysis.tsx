@@ -514,10 +514,32 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     </MaterialCard>
   );
 
+  const renderLoadingStatus = () => {
+    if (isLoadingArticles || isLoadingAnalysis) {
+      return (
+        <Alert className="mb-4">
+          <RefreshCcw className="h-4 w-4 animate-spin mr-2" />
+          <AlertDescription>
+            {isLoadingArticles && !articles.length ? (
+              "Loading news articles..."
+            ) : isLoadingAnalysis && !analysis ? (
+              <>
+                <div>AI Powered Analysis of News in progress...</div>
+                <div className="text-sm text-muted-foreground mt-1">This might take a few moments</div>
+              </>
+            ) : null}
+          </AlertDescription>
+        </Alert>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="space-y-6">
-      {renderArticlesSection()}
+      {renderLoadingStatus()}
       {renderAnalysisSection()}
+      {renderArticlesSection()}
     </div>
   );
 }
