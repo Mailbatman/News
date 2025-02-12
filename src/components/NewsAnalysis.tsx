@@ -250,8 +250,20 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     }
   }, [isExplaining, explanation, safeAnalysis]);
 
+  const { getCachedExplanation, setCachedExplanation } = useExplanationCache();
+
   const fetchExplanation = async () => {
     if (explanation) {
+      return;
+    }
+
+    // Generate a cache key based on the analysis data
+    const cacheKey = JSON.stringify(safeAnalysis);
+    
+    // Check cache first
+    const { data: cachedData, isStale } = getCachedExplanation(cacheKey);
+    if (cachedData && !isStale) {
+      setExplanation(cachedData.explanation);
       return;
     }
 
@@ -275,6 +287,13 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
       if (!data) {
         throw new Error('No explanation data received');
       }
+      
+      // Cache the new explanation
+      setCachedExplanation(cacheKey, {
+        explanation: data,
+        isRevalidating: false
+      });
+      
       setExplanation(data);
     } catch (error) {
       console.error('Error getting explanation:', error);
