@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { PDFDownloadLink } from '@react-pdf/renderer';
+import { useExplanationCache } from '@/hooks/useExplanationCache';
 import { NewsExplanationSection } from './NewsExplanationSection';
 import { NewsPDFDocument } from './NewsPDF';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -13,6 +14,21 @@ import { Badge } from "@/components/ui/badge";
 import { useNewsStream } from "@/hooks/useNewsStream";
 import { AlertCircle, RefreshCcw, FileDown, BookOpen } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+interface ProcessMetrics {
+  collecting: {
+    sourcesScanned: number;
+    articlesFetched: number;
+  };
+  analyzing: {
+    pointsAnalyzed: number;
+    pointsSummarized: number;
+  };
+  explaining: {
+    wordsSummarized: number;
+    keyAreasCovered: number;
+  };
+}
 
 interface NewsAnalysisProps {
   company: string;
@@ -127,7 +143,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     categories: [],
     searchTerm: ''
   });
-  const [explanation, setExplanation] = useState<any | null>(null);
+  const [explanation, setExplanation] = useState<NewsExplanation | null>(null);
   const [isExplaining, setIsExplaining] = useState(false);
   const [explanationError, setExplanationError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("analysis");
@@ -237,7 +253,13 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   // Update metrics for explanation
   useEffect(() => {
     if (isExplaining && explanation) {
-      const wordCount = explanation.split(/\s+/).length;
+      // Calculate total words in all explanation sections
+      const wordCount = Object.values(explanation.executiveSummary).reduce((acc, text) => acc + text.split(/\s+/).length, 0) +
+        Object.values(explanation.analyticalBreakdown).reduce((acc, arr) => acc + arr.join(' ').split(/\s+/).length, 0) +
+        Object.values(explanation.businessImpactAnalysis).reduce((acc, arr) => acc + arr.join(' ').split(/\s+/).length, 0) +
+        Object.values(explanation.marketContext).reduce((acc, arr) => acc + arr.join(' ').split(/\s+/).length, 0) +
+        Object.values(explanation.strategicOutlook).reduce((acc, arr) => acc + arr.join(' ').split(/\s+/).length, 0);
+      
       const keyAreas = Object.keys(safeAnalysis).length;
 
       setProcessMetrics(prev => ({
