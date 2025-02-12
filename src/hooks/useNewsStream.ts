@@ -181,26 +181,33 @@ export function useNewsStream(company: string, dateRange?: string) {
       const { data: cachedData, isStale } = getCachedNews(company);
 
       if (cachedData) {
-        // Immediately return cached data
+        // Set initial state with cached data
         setState({
           articles: cachedData.articles || [],
           analysis: cachedData.analysis || initialAnalysis,
-          isLoadingArticles: false,
-          isLoadingAnalysis: false,
+          isLoadingArticles: isStale,
+          isLoadingAnalysis: isStale,
           articlesError: null,
           analysisError: null,
           isStale,
         });
 
-        // If data is stale, revalidate in the background
+        // Only revalidate if data is stale and not already revalidating
         if (isStale && !cachedData.isRevalidating) {
           setRevalidating(company, true);
-          refetchArticles();
+          await refetchArticles();
         }
-      } else {
-        // No cache available, fetch fresh data
-        refetchArticles();
+        // If data is not stale, we don't need to do anything else
+        return;
       }
+
+      // No cache available, fetch fresh data
+      setState(prev => ({
+        ...prev,
+        isLoadingArticles: true,
+        isLoadingAnalysis: true,
+      }));
+      await refetchArticles();
     };
 
     loadData();

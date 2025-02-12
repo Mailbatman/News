@@ -54,7 +54,7 @@ const getStepStatus = (
   currentStep: ProcessStep, 
   errors: ProcessTimelineProps['errors']
 ) => {
-  let status: 'completed' | 'current' | 'upcoming' | 'error' = 'upcoming';
+  let status: 'completed' | 'current' | 'upcoming' | 'error' | 'cached' = 'upcoming';
   let errorMessage = '';
 
   const stepOrder = ['collecting', 'analyzing', 'explaining'];
