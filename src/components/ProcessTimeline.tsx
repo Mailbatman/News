@@ -45,7 +45,7 @@ const getStepStatus = (
   const currentStepIndex = stepOrder.indexOf(currentStep);
   const thisStepIndex = stepOrder.indexOf(stepId);
 
-  // Check for errors
+  // Check for errors first
   if (stepId === 'collecting' && errors.articles) {
     status = 'error';
     errorMessage = errors.articles;
@@ -56,12 +56,18 @@ const getStepStatus = (
     status = 'error';
     errorMessage = errors.explanation;
   }
-  // If no error, determine status based on position
-  else if (thisStepIndex < currentStepIndex) {
+  // If no error, determine status based on completion
+  else if (currentStep === 'completed') {
+    // When process is complete, all steps are marked as completed
     status = 'completed';
   } else if (thisStepIndex === currentStepIndex) {
+    // Current step is in progress
     status = 'current';
+  } else if (thisStepIndex < currentStepIndex) {
+    // Previous steps are completed
+    status = 'completed';
   }
+  // Steps after current remain as upcoming
 
   return { status, errorMessage };
 };
