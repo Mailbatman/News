@@ -252,8 +252,23 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
 
   const { getCachedExplanation, setCachedExplanation } = useExplanationCache();
 
+  const hasAnalysisPoints = () => {
+    return (
+      (safeAnalysis.positivePoints?.length > 0) ||
+      (safeAnalysis.negativePoints?.length > 0) ||
+      (safeAnalysis.neutralPoints?.length > 0) ||
+      (safeAnalysis.businessImpact?.length > 0) ||
+      (safeAnalysis.marketImpact?.length > 0)
+    );
+  };
+
   const fetchExplanation = async () => {
     if (explanation) {
+      return;
+    }
+
+    if (!hasAnalysisPoints()) {
+      setExplanationError("No analysis points available to explain. The explanation cannot be generated without meaningful analysis points.");
       return;
     }
 
