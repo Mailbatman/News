@@ -131,6 +131,20 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   const [isExplaining, setIsExplaining] = useState(false);
   const [explanationError, setExplanationError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("analysis");
+  const [processMetrics, setProcessMetrics] = useState<ProcessMetrics>({
+    collecting: {
+      sourcesScanned: 0,
+      articlesFetched: 0
+    },
+    analyzing: {
+      pointsAnalyzed: 0,
+      pointsSummarized: 0
+    },
+    explaining: {
+      wordsSummarized: 0,
+      keyAreasCovered: 0
+    }
+  });
 
   const safeAnalysis = {
     positivePoints: (analysis?.positivePoints || []).map(point => ({
@@ -163,12 +177,78 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     }))
   };
 
-  // Clear explanation when company changes
+  // Clear explanation and reset metrics when company changes
   useEffect(() => {
     setExplanation(null);
     setExplanationError(null);
     setActiveTab("analysis");
+    setProcessMetrics({
+      collecting: {
+        sourcesScanned: 0,
+        articlesFetched: 0
+      },
+      analyzing: {
+        pointsAnalyzed: 0,
+        pointsSummarized: 0
+      },
+      explaining: {
+        wordsSummarized: 0,
+        keyAreasCovered: 0
+      }
+    });
   }, [company]);
+
+  // Update metrics for collecting news
+  useEffect(() => {
+    if (isLoadingArticles) {
+      const interval = setInterval(() => {
+        setProcessMetrics(prev => ({
+          ...prev,
+          collecting: {
+            sourcesScanned: Math.min((prev.collecting?.sourcesScanned || 0) + 1, 10),
+            articlesFetched: articles.length
+          }
+        }));
+      }, 500);
+      return () => clearInterval(interval);
+    }
+  }, [isLoadingArticles, articles.length]);
+
+  // Update metrics for analysis
+  useEffect(() => {
+    if (isLoadingAnalysis && analysis) {
+      const totalPoints = 
+        (analysis.positivePoints?.length || 0) +
+        (analysis.negativePoints?.length || 0) +
+        (analysis.neutralPoints?.length || 0) +
+        (analysis.businessImpact?.length || 0) +
+        (analysis.marketImpact?.length || 0);
+
+      setProcessMetrics(prev => ({
+        ...prev,
+        analyzing: {
+          pointsAnalyzed: totalPoints,
+          pointsSummarized: Math.floor(totalPoints * 0.8) // Simulating progress
+        }
+      }));
+    }
+  }, [isLoadingAnalysis, analysis]);
+
+  // Update metrics for explanation
+  useEffect(() => {
+    if (isExplaining && explanation) {
+      const wordCount = explanation.split(/\s+/).length;
+      const keyAreas = Object.keys(safeAnalysis).length;
+
+      setProcessMetrics(prev => ({
+        ...prev,
+        explaining: {
+          wordsSummarized: wordCount,
+          keyAreasCovered: keyAreas
+        }
+      }));
+    }
+  }, [isExplaining, explanation, safeAnalysis]);
 
   const fetchExplanation = async () => {
     if (explanation) {
@@ -578,6 +658,7 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
           analysis: analysisError,
           explanation: explanationError
         }}
+        metrics={processMetrics}
       />
       {renderAnalysisSection()}
       {renderArticlesSection()}

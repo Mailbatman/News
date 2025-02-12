@@ -3,6 +3,21 @@ import { cn } from "@/lib/utils";
 
 export type ProcessStep = 'collecting' | 'analyzing' | 'explaining' | 'completed';
 
+interface ProcessMetrics {
+  collecting?: {
+    sourcesScanned: number;
+    articlesFetched: number;
+  };
+  analyzing?: {
+    pointsAnalyzed: number;
+    pointsSummarized: number;
+  };
+  explaining?: {
+    wordsSummarized: number;
+    keyAreasCovered: number;
+  };
+}
+
 interface ProcessTimelineProps {
   currentStep: ProcessStep;
   errors: {
@@ -10,6 +25,7 @@ interface ProcessTimelineProps {
     analysis?: string | null;
     explanation?: string | null;
   };
+  metrics?: ProcessMetrics;
 }
 
 const steps = [
@@ -72,7 +88,48 @@ const getStepStatus = (
   return { status, errorMessage };
 };
 
-export function ProcessTimeline({ currentStep, errors }: ProcessTimelineProps) {
+const getStepDescription = (
+  stepId: string,
+  status: string,
+  errorMessage: string | null,
+  metrics?: ProcessMetrics
+): string => {
+  if (status === 'error') return errorMessage || 'Error occurred';
+  
+  if (status === 'current' && metrics) {
+    switch (stepId) {
+      case 'collecting':
+        if (metrics.collecting) {
+          return `${metrics.collecting.sourcesScanned} sources scanned, ${metrics.collecting.articlesFetched} articles fetched`;
+        }
+        break;
+      case 'analyzing':
+        if (metrics.analyzing) {
+          return `${metrics.analyzing.pointsAnalyzed} points analyzed, ${metrics.analyzing.pointsSummarized} points summarized`;
+        }
+        break;
+      case 'explaining':
+        if (metrics.explaining) {
+          return `${metrics.explaining.wordsSummarized} words summarized, ${metrics.explaining.keyAreasCovered} key areas covered`;
+        }
+        break;
+    }
+  }
+
+  // Default descriptions
+  switch (stepId) {
+    case 'collecting':
+      return 'Scanning latest sources';
+    case 'analyzing':
+      return 'Processing insights';
+    case 'explaining':
+      return 'Creating explanation';
+    default:
+      return '';
+  }
+};
+
+export function ProcessTimeline({ currentStep, errors, metrics }: ProcessTimelineProps) {
   return (
     <div className="w-full mb-6">
       <div className="flex justify-between">
@@ -123,7 +180,7 @@ export function ProcessTimeline({ currentStep, errors }: ProcessTimelineProps) {
                     "text-sm",
                     status === 'error' ? "text-red-500" : "text-gray-500"
                   )}>
-                    {status === 'error' ? errorMessage : step.description}
+                    {getStepDescription(step.id, status, errorMessage, metrics)}
                   </div>
                 </div>
               </div>
