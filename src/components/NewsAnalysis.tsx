@@ -98,6 +98,8 @@ const AnalysisSection = ({
   </MaterialCard>
 );
 
+import { ProcessTimeline, ProcessStep } from './ProcessTimeline';
+
 export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
   const { 
     articles, 
@@ -110,6 +112,16 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     refetchArticles,
     refetchAnalysis
   } = useNewsStream(company, dateRange);
+
+  // Determine current process step
+  const getCurrentStep = (): ProcessStep => {
+    if (isLoadingArticles) return 'collecting';
+    if (articles.length > 0 && isLoadingAnalysis) return 'analyzing';
+    if (analysis && isExplaining) return 'explaining';
+    if (analysis && !isExplaining && !explanation) return 'explaining';
+    if (analysis && explanation) return 'completed';
+    return 'collecting';
+  };
   
   const [filters, setFilters] = useState<NewsFiltersType>({
     categories: [],
@@ -559,7 +571,14 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
 
   return (
     <div className="space-y-6">
-      {renderLoadingStatus()}
+      <ProcessTimeline
+        currentStep={getCurrentStep()}
+        errors={{
+          articles: articlesError,
+          analysis: analysisError,
+          explanation: explanationError
+        }}
+      />
       {renderAnalysisSection()}
       {renderArticlesSection()}
     </div>

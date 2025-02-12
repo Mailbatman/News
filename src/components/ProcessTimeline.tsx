@@ -1,0 +1,130 @@
+import { CheckCircle2, CircleDot, Newspaper, Brain, FileText, AlertCircle } from 'lucide-react';
+import { cn } from "@/lib/utils";
+
+export type ProcessStep = 'collecting' | 'analyzing' | 'explaining' | 'completed';
+
+interface ProcessTimelineProps {
+  currentStep: ProcessStep;
+  errors: {
+    articles?: string | null;
+    analysis?: string | null;
+    explanation?: string | null;
+  };
+}
+
+const steps = [
+  {
+    id: 'collecting',
+    label: 'Collecting News',
+    description: 'Scanning latest sources',
+    Icon: Newspaper,
+  },
+  {
+    id: 'analyzing',
+    label: 'AI Analysis',
+    description: 'Processing insights',
+    Icon: Brain,
+  },
+  {
+    id: 'explaining',
+    label: 'Generating Summary',
+    description: 'Creating explanation',
+    Icon: FileText,
+  },
+];
+
+const getStepStatus = (
+  stepId: string, 
+  currentStep: ProcessStep, 
+  errors: ProcessTimelineProps['errors']
+) => {
+  let status: 'completed' | 'current' | 'upcoming' | 'error' = 'upcoming';
+  let errorMessage = '';
+
+  const stepOrder = ['collecting', 'analyzing', 'explaining'];
+  const currentStepIndex = stepOrder.indexOf(currentStep);
+  const thisStepIndex = stepOrder.indexOf(stepId);
+
+  // Check for errors
+  if (stepId === 'collecting' && errors.articles) {
+    status = 'error';
+    errorMessage = errors.articles;
+  } else if (stepId === 'analyzing' && errors.analysis) {
+    status = 'error';
+    errorMessage = errors.analysis;
+  } else if (stepId === 'explaining' && errors.explanation) {
+    status = 'error';
+    errorMessage = errors.explanation;
+  }
+  // If no error, determine status based on position
+  else if (thisStepIndex < currentStepIndex) {
+    status = 'completed';
+  } else if (thisStepIndex === currentStepIndex) {
+    status = 'current';
+  }
+
+  return { status, errorMessage };
+};
+
+export function ProcessTimeline({ currentStep, errors }: ProcessTimelineProps) {
+  return (
+    <div className="w-full mb-6">
+      <div className="flex justify-between">
+        {steps.map((step, index) => {
+          const { status, errorMessage } = getStepStatus(step.id, currentStep, errors);
+          const Icon = step.Icon;
+
+          return (
+            <div key={step.id} className="flex flex-1 items-center">
+              <div className={cn(
+                "flex flex-col items-center flex-1",
+                index !== steps.length - 1 && "relative"
+              )}>
+                {/* Step indicator */}
+                <div className={cn(
+                  "w-10 h-10 rounded-full flex items-center justify-center",
+                  status === 'completed' && "bg-green-100 text-green-600",
+                  status === 'current' && "bg-blue-100 text-blue-600",
+                  status === 'error' && "bg-red-100 text-red-600",
+                  status === 'upcoming' && "bg-gray-100 text-gray-400"
+                )}>
+                  {status === 'completed' && <CheckCircle2 className="w-6 h-6" />}
+                  {status === 'current' && <CircleDot className="w-6 h-6 animate-pulse" />}
+                  {status === 'error' && <AlertCircle className="w-6 h-6" />}
+                  {status === 'upcoming' && <Icon className="w-6 h-6" />}
+                </div>
+
+                {/* Connecting line */}
+                {index !== steps.length - 1 && (
+                  <div className={cn(
+                    "absolute top-5 left-1/2 w-full h-[2px]",
+                    status === 'completed' ? "bg-green-200" : "bg-gray-200"
+                  )} />
+                )}
+
+                {/* Label and description */}
+                <div className="mt-3 text-center">
+                  <div className={cn(
+                    "font-medium",
+                    status === 'completed' && "text-green-600",
+                    status === 'current' && "text-blue-600",
+                    status === 'error' && "text-red-600",
+                    status === 'upcoming' && "text-gray-400"
+                  )}>
+                    {step.label}
+                  </div>
+                  <div className={cn(
+                    "text-sm",
+                    status === 'error' ? "text-red-500" : "text-gray-500"
+                  )}>
+                    {status === 'error' ? errorMessage : step.description}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
