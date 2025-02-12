@@ -33,29 +33,58 @@ export function useNewsStream(company: string, dateRange?: string) {
     analysisError: null,
   });
 
+  const fetchArticles = async () => {
+    if (!company) return null;
+    
+    const queryParams = new URLSearchParams({
+      company: company,
+      ...(dateRange && { dateRange }),
+    });
+
+    const response = await fetch(`/api/news?${queryParams}`, {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        'Pragma': 'no-cache',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch articles: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return Array.isArray(data.articles) ? data.articles : [];
+  };
+
+  const fetchAnalysis = async (articles: NewsArticle[]) => {
+    if (!company || !articles.length) return null;
+
+    const response = await fetch(`/api/news/analysis`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        company,
+        articles,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch analysis: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.analysis || initialAnalysis;
+  };
+
   const refetchAnalysis = async () => {
     if (!company || !state.articles.length) return;
     
     setState(prev => ({ ...prev, isLoadingAnalysis: true, analysisError: null }));
     
     try {
-      const response = await fetch(`/api/news/analysis`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          company,
-          articles: state.articles,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch analysis: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      const analysis = data.analysis || initialAnalysis;
+      const analysis = await fetchAnalysis(state.articles);
       
       setState(prev => ({
         ...prev,
@@ -90,41 +119,48 @@ export function useNewsStream(company: string, dateRange?: string) {
     }));
     
     try {
-      const queryParams = new URLSearchParams({
-        company: company,
-        ...(dateRange && { dateRange }),
-      });
-
-      const response = await fetch(`/api/news?${queryParams}`, {
-        headers: {
-          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-          'Pragma': 'no-cache',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch articles: ${response.statusText}`);
+      // Fetch articles and analysis in parallel
+      const articlesPromise = fetchArticles();
+      
+      // Wait for articles first
+      const articles = await articlesPromise;
+      
+      if (!articles) {
+        throw new Error('No articles received');
       }
 
-      const data = await response.json();
-      const articles = Array.isArray(data.articles) ? data.articles : [];
-      const analysis = data.analysis || initialAnalysis;
-      
-      setCachedNews(company, {
-        articles,
-        analysis,
-      });
-
+      // Update state with articles immediately
       setState(prev => ({
         ...prev,
         articles,
-        analysis,
         isLoadingArticles: false,
-        isLoadingAnalysis: false,
         articlesError: null,
-        analysisError: null,
-        isStale: false,
       }));
+
+      // Then fetch analysis
+      try {
+        const analysis = await fetchAnalysis(articles);
+        
+        setState(prev => ({
+          ...prev,
+          analysis: analysis || initialAnalysis,
+          isLoadingAnalysis: false,
+          analysisError: null,
+          isStale: false,
+        }));
+
+        setCachedNews(company, {
+          articles,
+          analysis: analysis || initialAnalysis,
+        });
+      } catch (analysisError: any) {
+        setState(prev => ({
+          ...prev,
+          analysisError: analysisError.message,
+          isLoadingAnalysis: false,
+        }));
+      }
+
     } catch (error: any) {
       setState(prev => ({
         ...prev,

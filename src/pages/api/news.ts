@@ -1,6 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@/util/supabase/api';
-import { analyzeNewsContent } from '@/util/gemini';
 import { categorizeNews, calculateRelevanceScore } from '@/util/newsCategories';
 import { NewsArticle } from '@/types/news';
 
@@ -216,40 +215,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (!data.articles || !data.articles.results || data.articles.results.length === 0) {
       logApiEvent('api_no_articles_found', { requestId, company: searchQuery });
-      return res.status(200).json({ 
-        articles: [],
-        analysis: {
-          positivePoints: [],
-          negativePoints: [],
-          neutralPoints: [],
-          businessImpact: ['No recent news found for this company'],
-          marketImpact: []
-        }
-      });
+      return res.status(200).json({ articles: [] });
     }
 
     const processedArticles: NewsArticle[] = data.articles.results.map(processArticle);
-
-    const articlesContent = processedArticles
-      .map(article => `${article.title}\n${article.description}`)
-      .join('\n\n')
-      .slice(0, 5000);
-
-    if (!articlesContent) {
-      logApiEvent('api_no_content_for_analysis', { requestId });
-      return res.status(200).json({ 
-        articles: processedArticles,
-        analysis: {
-          positivePoints: [],
-          negativePoints: [],
-          neutralPoints: [],
-          businessImpact: ['No content available for analysis'],
-          marketImpact: []
-        }
-      });
-    }
-
-    const analysis = await analyzeNewsContent(articlesContent, searchQuery).next();
     
     const responseTime = Date.now() - startTime;
     logApiEvent('api_request_complete', {
@@ -260,7 +229,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     return res.status(200).json({
       articles: processedArticles,
-      analysis: analysis.value,
       timestamp: Date.now()
     });
 
@@ -280,31 +248,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
     
-    // If we have processed articles but analysis failed (including timeout),
-    // return the articles with empty analysis
-    if (typeof processedArticles !== 'undefined' && processedArticles.length > 0) {
-      logApiEvent('api_partial_success', {
-        requestId,
-        articleCount: processedArticles.length,
-        error: error.message
-      });
-      
-      return res.status(200).json({
-        articles: processedArticles,
-        analysis: {
-          positivePoints: [],
-          negativePoints: [],
-          neutralPoints: [],
-          businessImpact: ['Analysis unavailable at the moment'],
-          marketImpact: []
-        },
-        error: error.name === 'AbortError' ? 
-          'Analysis timed out but articles are available' : 
-          'Analysis failed but articles are available'
-      });
-    }
-    
-    // If we have no articles at all, return appropriate error
     if (error.name === 'AbortError') {
       return res.status(504).json({
         error: 'Gateway Timeout',
@@ -314,7 +257,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     return res.status(500).json({ 
       error: 'Internal server error', 
-      message: 'Failed to fetch or process news data'
+      message: 'Failed to fetch news data'
     });
   }
 }
