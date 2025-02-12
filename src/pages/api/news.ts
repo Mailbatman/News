@@ -60,7 +60,7 @@ const fetchNewsApiAi = async (query: string, dateRange: string, categories?: str
     isDuplicateFilter: "skipDuplicates",
     resultType: "articles",
     articlesSortBy: "date",
-    articlesCount: 20,
+    articlesCount: 40,
     articlesSortByAsc: false,
     articlesArticleBodyLen: -1,
     articleHasImage: true,
@@ -229,18 +229,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(200).json({ articles: [] });
     }
 
-    const processedArticles: NewsArticle[] = data.articles.results.map(processArticle);
+    let processedArticles: NewsArticle[] = data.articles.results.map(processArticle);
+    
+    // Sort articles by relevance score in descending order
+    processedArticles = processedArticles
+      .sort((a, b) => b.relevanceScore - a.relevanceScore)
+      // Take only top 20 most relevant articles
+      .slice(0, 20);
     
     const responseTime = Date.now() - startTime;
     logApiEvent('api_request_complete', {
       requestId,
       responseTime,
-      articleCount: processedArticles.length
+      articleCount: processedArticles.length,
+      totalFetched: data.articles.results.length,
+      averageRelevanceScore: processedArticles.reduce((acc, article) => acc + article.relevanceScore, 0) / processedArticles.length
     });
 
     return res.status(200).json({
       articles: processedArticles,
-      timestamp: Date.now()
+      timestamp: Date.now(),
+      metadata: {
+        totalFetched: data.articles.results.length,
+        returnedCount: processedArticles.length,
+        averageRelevanceScore: processedArticles.reduce((acc, article) => acc + article.relevanceScore, 0) / processedArticles.length
+      }
     });
 
   } catch (error: any) {

@@ -51,24 +51,44 @@ export function calculateRelevanceScore(article: Partial<NewsArticle>): number {
   let score = 0;
   const content = `${article.title} ${article.description}`.toLowerCase();
   
-  // Score based on content length and completeness
-  if (article.title) score += 0.2;
-  if (article.description) score += 0.2;
-  if (content.length > 100) score += 0.1;
-  if (content.length > 200) score += 0.1;
+  // Base score for content completeness (30%)
+  if (article.title) score += 0.15;
+  if (article.description) score += 0.15;
   
-  // Score based on source credibility (simplified version)
-  const credibleDomains = ['reuters.com', 'bloomberg.com', 'wsj.com', 'ft.com', 'cnbc.com'];
-  if (article.url && credibleDomains.some(domain => article.url.includes(domain))) {
-    score += 0.2;
+  // Content quality score (20%)
+  const contentLength = content.length;
+  if (contentLength > 100) score += 0.05;
+  if (contentLength > 200) score += 0.05;
+  if (contentLength > 400) score += 0.05;
+  if (contentLength > 800) score += 0.05;
+  
+  // Source credibility score (25%)
+  const credibilityTiers = {
+    tier1: ['reuters.com', 'bloomberg.com', 'wsj.com', 'ft.com'],
+    tier2: ['cnbc.com', 'forbes.com', 'businesswire.com', 'marketwatch.com'],
+    tier3: ['yahoo.com', 'seeking-alpha.com', 'investing.com']
+  };
+  
+  if (article.url) {
+    if (credibilityTiers.tier1.some(domain => article.url?.includes(domain))) {
+      score += 0.25;
+    } else if (credibilityTiers.tier2.some(domain => article.url?.includes(domain))) {
+      score += 0.15;
+    } else if (credibilityTiers.tier3.some(domain => article.url?.includes(domain))) {
+      score += 0.10;
+    }
   }
   
-  // Score based on freshness
+  // Freshness score (25%)
   if (article.publishedAt) {
     const age = Date.now() - new Date(article.publishedAt).getTime();
-    const dayInMs = 24 * 60 * 60 * 1000;
-    if (age < dayInMs) score += 0.2;
-    else if (age < 3 * dayInMs) score += 0.1;
+    const hourInMs = 60 * 60 * 1000;
+    const dayInMs = 24 * hourInMs;
+    
+    if (age < 6 * hourInMs) score += 0.25;
+    else if (age < dayInMs) score += 0.20;
+    else if (age < 3 * dayInMs) score += 0.15;
+    else if (age < 7 * dayInMs) score += 0.10;
   }
   
   return Math.min(1, score);
