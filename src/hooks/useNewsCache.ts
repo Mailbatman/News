@@ -18,21 +18,48 @@ interface NewsCache {
   [key: string]: CachedNewsData;
 }
 
-// Cache is temporarily disabled for troubleshooting
+const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes in milliseconds
+
 export function useNewsCache() {
+  const [cache, setCache] = useState<NewsCache>({});
+
   const getCachedNews = (company: string) => {
-    // Always return null to disable caching
-    return { data: null, isStale: false };
+    const cachedData = cache[company];
+    if (!cachedData) {
+      return { data: null, isStale: false };
+    }
+
+    const age = Date.now() - cachedData.timestamp;
+    const isStale = age > CACHE_DURATION;
+
+    return {
+      data: cachedData,
+      isStale,
+    };
   };
 
   const setCachedNews = (company: string, data: Omit<CachedNewsData, 'timestamp'>) => {
-    // No-op while caching is disabled
-    return;
+    setCache((prevCache) => ({
+      ...prevCache,
+      [company]: {
+        ...data,
+        timestamp: Date.now(),
+      },
+    }));
   };
 
   const setRevalidating = (company: string, isRevalidating: boolean) => {
-    // No-op while caching is disabled
-    return;
+    setCache((prevCache) => {
+      if (!prevCache[company]) return prevCache;
+
+      return {
+        ...prevCache,
+        [company]: {
+          ...prevCache[company],
+          isRevalidating,
+        },
+      };
+    });
   };
 
   return {
