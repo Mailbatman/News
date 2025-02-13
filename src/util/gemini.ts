@@ -6,7 +6,7 @@ if (!process.env.GEMINI_API_KEY) {
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const MAX_RETRIES = 3;
-const TIMEOUT_MS = 60000; // 60 seconds timeout
+const TIMEOUT_MS = 110000; // 110 seconds timeout
 const RETRY_DELAY_MS = 2000; // 2 seconds delay between retries
 
 export async function* analyzeNewsContent(content: string, company: string) {
