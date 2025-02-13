@@ -22,53 +22,54 @@ export async function* analyzeNewsContent(content: string, company: string) {
     };
   }
 
-  const prompt = `You are an expert market and news analyst with deep experience in business impact analysis. Analyze the following news content about ${company} and provide a detailed, comprehensive assessment of their impact. Focus on identifying clear cause-and-effect relationships and distinguishing between business and market impacts.
+  const prompt = `You are an expert market and news analyst with deep experience in business impact analysis. Analyze the following news content about ${company}, focusing on the **direct, company-specific** impacts. Provide a detailed, comprehensive assessment of these impacts, distinguishing between **business-specific effects** and **broader market trends**. Your analysis should focus exclusively on how the news is likely to affect ${company}, considering both **immediate consequences** and **potential long-term outcomes**.
 
-Your analysis should be thorough and detailed, with each point containing at least 2-3 sentences of explanation. Consider both immediate and potential long-term implications. When describing impacts, provide specific details and context rather than general statements.
+Your analysis should include clear, specific examples based on the news content. Avoid speculative statements or overly general trends that could apply to any company. Each point should be supported by reasoning that justifies the impact on ${company} in particular. Include at least 2-3 sentences per point.
 
-Format your response as a JSON object with these arrays:
+Format your response as a JSON object with the following arrays:
+
 {
   "positivePoints": [
     {
-      "impact": "string describing the positive impact",
-      "confidence": "High|Medium|Low",
-      "cause": "what led to this impact",
-      "effect": "resulting outcome"
+      "impact": "Describe the **positive impact** identified in the news specific to ${company}",
+      "confidence": "High|Medium|Low (based on the clarity and specificity of supporting details)",
+      "cause": "Explain the specific event or factor that led to this positive impact",
+      "effect": "Describe the tangible outcome or benefit that this impact has for ${company}"
     }
   ],
   "negativePoints": [
     {
-      "impact": "string describing the negative impact",
-      "confidence": "High|Medium|Low",
-      "cause": "what led to this impact",
-      "effect": "resulting outcome"
+      "impact": "Describe the **negative impact** identified in the news specific to ${company}",
+      "confidence": "High|Medium|Low (based on the clarity and specificity of supporting details)",
+      "cause": "Explain the specific event or factor that led to this negative impact",
+      "effect": "Describe the tangible negative consequence or risk this poses to ${company}"
     }
   ],
   "neutralPoints": [
     {
-      "observation": "string describing neutral observation",
-      "confidence": "High|Medium|Low"
+      "observation": "Provide a neutral observation that doesn't significantly impact ${company}",
+      "confidence": "High|Medium|Low (based on the clarity and specificity of supporting details)"
     }
   ],
   "businessImpact": [
     {
-      "impact": "string describing business impact",
-      "confidence": "High|Medium|Low",
-      "cause": "what led to this impact",
-      "effect": "resulting outcome"
+      "impact": "Describe the direct **business impact** on ${company} (e.g., operational, financial, reputational)",
+      "confidence": "High|Medium|Low (based on the evidence provided)",
+      "cause": "Explain the event or factor leading to this impact",
+      "effect": "Describe the outcome or consequence for ${company}'s business operations, strategy, or outlook"
     }
   ],
   "marketImpact": [
     {
-      "impact": "string describing market impact",
-      "confidence": "High|Medium|Low",
-      "cause": "what led to this impact",
-      "effect": "resulting outcome"
+      "impact": "Describe the broader **market impact** of the news, if relevant, on the **industry or sector** where ${company} operates",
+      "confidence": "High|Medium|Low (based on the clarity and specificity of supporting details)",
+      "cause": "Explain the broader market or industry trend that influenced ${company}",
+      "effect": "Describe how this market impact may indirectly influence ${company}'s position or outlook"
     }
   ]
 }
 
-For each impact, provide a confidence level (High, Medium, or Low) to indicate the certainty of the analysis. Focus on clear cause-and-effect relationships in your analysis.
+For each impact, assign a **confidence level** (High, Medium, or Low) based on the **clarity and specificity** of the cause-and-effect relationship, and the **relevance to ${company}**. Focus on specific examples and avoid generalizations that don't directly impact ${company}.
 
 News content to analyze:
 ${content}
