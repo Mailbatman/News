@@ -63,7 +63,7 @@ Guidelines:
 Remember: Focus on delivering sophisticated market analysis while maintaining clarity for readers with varying levels of financial expertise.`;
 
     const model = genAI.getGenerativeModel({ 
-      model: "gemini-pro",
+      model: "gemini-1.5-pro-002",
       generationConfig: {
         temperature: 0.7,
         topP: 0.8,
