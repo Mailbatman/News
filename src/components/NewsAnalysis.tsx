@@ -586,73 +586,54 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
           </TabsList>
 
           <TabsContent value="analysis" className="space-y-6">
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  { 
-                    title: "Positive Sentiment",
-                    icon: "↗",
-                    points: safeAnalysis.positivePoints,
-                    color: "success",
-                    bgColor: "bg-green-50"
-                  },
-                  { 
-                    title: "Negative Sentiment",
-                    icon: "↘", 
-                    points: safeAnalysis.negativePoints,
-                    color: "error",
-                    bgColor: "bg-red-50"
-                  },
-                  { 
-                    title: "Neutral Observations",
-                    icon: "→",
-                    points: safeAnalysis.neutralPoints,
-                    color: "secondary",
-                    bgColor: "bg-gray-50"
-                  },
-                ].map((section, index) => (
-                  <AnalysisSection 
-                    key={index}
-                    title={section.title}
-                    icon={section.icon}
-                    points={section.points}
-                    color={section.color as "primary" | "secondary" | "error" | "success"}
-                    bgColor={section.bgColor}
-                    isLoading={isLoadingAnalysis}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  { 
-                    title: "Business Impact",
-                    icon: "⚡",
-                    points: safeAnalysis.businessImpact,
-                    color: "primary",
-                    bgColor: "bg-blue-50"
-                  },
-                  { 
-                    title: "Market Impact",
-                    icon: "📊",
-                    points: safeAnalysis.marketImpact,
-                    color: "secondary",
-                    bgColor: "bg-purple-50"
-                  },
-                ].map((section, index) => (
-                  <AnalysisSection 
-                    key={index}
-                    title={section.title}
-                    icon={section.icon}
-                    points={section.points}
-                    color={section.color as "primary" | "secondary" | "error"}
-                    bgColor={section.bgColor}
-                    isLoading={isLoadingAnalysis}
-                  />
-                ))}
-              </div>
+            <div className="flex flex-col space-y-4">
+              {[
+                { 
+                  title: "Positive Sentiment",
+                  icon: "↗",
+                  points: safeAnalysis.positivePoints,
+                  color: "success",
+                  bgColor: "bg-green-50"
+                },
+                { 
+                  title: "Negative Sentiment",
+                  icon: "↘", 
+                  points: safeAnalysis.negativePoints,
+                  color: "error",
+                  bgColor: "bg-red-50"
+                },
+                { 
+                  title: "Neutral Observations",
+                  icon: "→",
+                  points: safeAnalysis.neutralPoints,
+                  color: "secondary",
+                  bgColor: "bg-gray-50"
+                },
+                { 
+                  title: "Business Impact",
+                  icon: "⚡",
+                  points: safeAnalysis.businessImpact,
+                  color: "primary",
+                  bgColor: "bg-blue-50"
+                },
+                { 
+                  title: "Market Impact",
+                  icon: "📊",
+                  points: safeAnalysis.marketImpact,
+                  color: "secondary",
+                  bgColor: "bg-purple-50"
+                }
+              ].map((section, index) => (
+                <AnalysisSection 
+                  key={index}
+                  title={section.title}
+                  icon={section.icon}
+                  points={section.points}
+                  color={section.color as "primary" | "secondary" | "error" | "success"}
+                  bgColor={section.bgColor}
+                  isLoading={isLoadingAnalysis}
+                />
+              ))}
             </div>
           </TabsContent>
 
