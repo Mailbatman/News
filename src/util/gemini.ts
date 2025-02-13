@@ -80,7 +80,7 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
   while (retryCount < MAX_RETRIES) {
     try {
       const model = genAI.getGenerativeModel({ 
-        model: "gemini-pro",
+        model: "gemini-2.0-flash",
         generationConfig: {
           temperature: 0.7,
           topP: 0.8,
