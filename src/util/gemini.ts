@@ -87,7 +87,7 @@ Important: Ensure your response is a valid JSON object. Do not include any addit
           topP: 0.8,
           topK: 40,
           candidateCount: 1,
-          maxOutputTokens: 1024,
+          maxOutputTokens: 2048,
         },
         safetySettings: [
           {
