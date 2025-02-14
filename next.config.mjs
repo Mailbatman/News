@@ -7,10 +7,65 @@ const pwaConfig = withPWA({
   skipWaiting: true,
   cacheOnFrontEndNav: true,
   aggressiveFrontEndNavCaching: true,
-  reloadOnOnline: true,
+  reloadOnOnline: false,
   swcMinify: true,
   workboxOptions: {
     disableDevLogs: true,
+    clientsClaim: true,
+    cleanupOutdatedCaches: true,
+    runtimeCaching: [
+      {
+        urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'google-fonts',
+          expiration: {
+            maxEntries: 20,
+            maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
+          }
+        }
+      },
+      {
+        urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/i,
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'images',
+          expiration: {
+            maxEntries: 50,
+            maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+          }
+        }
+      },
+      {
+        urlPattern: /^https:\/\/api\..*$/i,
+        handler: 'NetworkFirst',
+        options: {
+          cacheName: 'api-cache',
+          networkTimeoutSeconds: 10,
+          expiration: {
+            maxEntries: 50,
+            maxAgeSeconds: 60 * 60 * 24 // 24 hours
+          },
+          backgroundSync: {
+            name: 'apiQueue',
+            options: {
+              maxRetentionTime: 24 * 60 // 24 hours in minutes
+            }
+          }
+        }
+      },
+      {
+        urlPattern: /^https:\/\/.*\/(news|analysis).*$/i,
+        handler: 'StaleWhileRevalidate',
+        options: {
+          cacheName: 'news-cache',
+          expiration: {
+            maxEntries: 100,
+            maxAgeSeconds: 60 * 60 * 2 // 2 hours
+          }
+        }
+      }
+    ]
   }
 });
 

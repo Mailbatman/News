@@ -5,6 +5,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { Toaster } from "@/components/ui/toaster"
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import { OfflineFallback } from '@/components/OfflineFallback';
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
@@ -140,6 +141,7 @@ export default function App({ Component, pageProps }: AppProps) {
       ) : (
         <Component {...pageProps} />
       )}
+      <OfflineFallback />
       <Toaster />
     </AuthProvider>
   )
