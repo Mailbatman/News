@@ -177,7 +177,9 @@ export function NewsAnalysis({ company, dateRange }: NewsAnalysisProps) {
     })),
     neutralPoints: (analysis?.neutralPoints || []).map(point => ({
       observation: point.observation || '',
-      confidence: point.confidence || 'Low'
+      confidence: point.confidence || 'Low',
+      cause: point.cause,
+      effect: point.effect
     })),
     businessImpact: (analysis?.businessImpact || []).map(point => ({
       impact: point.impact || '',

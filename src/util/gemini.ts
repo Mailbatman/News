@@ -48,7 +48,9 @@ Format your response as a JSON object with the following arrays:
   "neutralPoints": [
     {
       "observation": "Provide a neutral observation that doesn't significantly impact ${company}",
-      "confidence": "High|Medium|Low (based on the clarity and specificity of supporting details)"
+      "confidence": "High|Medium|Low (based on the clarity and specificity of supporting details)",
+      "cause": "Explain the specific event or factor that led to this neutral observation",
+      "effect": "Describe any potential implications, even if they don't significantly impact ${company}"
     }
   ],
   "businessImpact": [
