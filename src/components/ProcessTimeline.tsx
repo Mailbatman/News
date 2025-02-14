@@ -88,13 +88,54 @@ const getStepStatus = (
   return { status, errorMessage };
 };
 
+const getFriendlyErrorMessage = (stepId: string, errorMessage: string | null): string => {
+  if (!errorMessage) return 'An unexpected error occurred. Please try again.';
+
+  // Common network-related errors
+  if (errorMessage.includes('network') || errorMessage.includes('ECONNREFUSED') || errorMessage.includes('fetch')) {
+    return 'Unable to connect to the news service. Please check your internet connection and try again.';
+  }
+
+  // Timeout errors
+  if (errorMessage.includes('timeout') || errorMessage.includes('ETIMEDOUT')) {
+    return 'The request took too long to complete. Please try again.';
+  }
+
+  // Step-specific friendly messages
+  switch (stepId) {
+    case 'collecting':
+      if (errorMessage.includes('rate limit') || errorMessage.includes('429')) {
+        return 'We\'ve reached our news service limit. Please wait a moment and try again.';
+      }
+      if (errorMessage.includes('404')) {
+        return 'No news articles found. Try adjusting your search criteria.';
+      }
+      return 'Unable to fetch news articles. Please try again.';
+
+    case 'analyzing':
+      if (errorMessage.includes('no articles') || errorMessage.includes('empty')) {
+        return 'No articles available for analysis. Please try searching for different news.';
+      }
+      return 'Unable to analyze the news articles. Please try again.';
+
+    case 'explaining':
+      if (errorMessage.includes('no analysis') || errorMessage.includes('No analysis points available')) {
+        return 'Not enough information to generate an explanation. Please wait for the analysis to complete.';
+      }
+      return 'Unable to generate the explanation. Please try again.';
+
+    default:
+      return 'An unexpected error occurred. Please try again.';
+  }
+};
+
 const getStepDescription = (
   stepId: string,
   status: string,
   errorMessage: string | null,
   metrics?: ProcessMetrics
 ): string => {
-  if (status === 'error') return errorMessage || 'Error occurred';
+  if (status === 'error') return getFriendlyErrorMessage(stepId, errorMessage);
   
   if (status === 'current' && metrics) {
     switch (stepId) {
