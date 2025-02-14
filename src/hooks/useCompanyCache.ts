@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useOfflineStatus } from './useOfflineStatus';
+import { toast } from '@/components/ui/use-toast';
 
 interface Company {
   id: string;
@@ -71,10 +72,53 @@ export function useCompanyCache() {
     }
   };
 
+  const deleteCompany = async (companyId: string) => {
+    // Optimistically remove the company from the UI
+    const companyToDelete = companies.find(c => c.id === companyId);
+    if (!companyToDelete) return;
+
+    // Store the current state for potential rollback
+    const previousCompanies = [...companies];
+    
+    // Update UI immediately
+    setCompanies(companies.filter(c => c.id !== companyId));
+    
+    try {
+      const response = await fetch(`/api/companies?id=${companyId}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete company');
+      }
+
+      // Show success toast
+      toast({
+        title: "Company removed",
+        description: `${companyToDelete.name} has been removed from your list`,
+        duration: 3000,
+      });
+
+    } catch (error) {
+      // Rollback on error
+      setCompanies(previousCompanies);
+      console.error('Error deleting company:', error);
+      
+      // Show error toast
+      toast({
+        title: "Error",
+        description: "Failed to remove company. Please try again.",
+        variant: "destructive",
+        duration: 5000,
+      });
+    }
+  };
+
   return {
     companies,
     isLoading,
     fetchCompanies,
-    setCompanies
+    setCompanies,
+    deleteCompany
   };
 }
