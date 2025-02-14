@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { useNewsCache } from '@/hooks/useNewsCache';
+import { useCompanyCache } from '@/hooks/useCompanyCache';
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
@@ -37,46 +38,24 @@ interface NewsAnalysisData {
 export default function Dashboard() {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
-  const [companies, setCompanies] = useState<Company[]>([]);
   const [newCompany, setNewCompany] = useState('');
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [newsData, setNewsData] = useState<NewsAnalysisData | null>(null);
   const [loading, setLoading] = useState(false);
   const [addingCompany, setAddingCompany] = useState(false);
+  
+  const { 
+    companies, 
+    isLoading: isLoadingCompanies, 
+    fetchCompanies, 
+    setCompanies 
+  } = useCompanyCache();
 
   useEffect(() => {
-    fetchCompanies();
-  }, [user]);
-
-  const fetchCompanies = async () => {
-    try {
-      const response = await fetch('/api/companies', {
-        headers: {
-          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-          'Pragma': 'no-cache',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const data = await response.json();
-      if (Array.isArray(data)) {
-        const sortedCompanies = data.sort((a: Company, b: Company) => 
-          a.name.localeCompare(b.name)
-        );
-        setCompanies(sortedCompanies);
-      }
-    } catch (error) {
-      console.error('Error fetching companies:', error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to fetch companies",
-      });
+    if (user) {
+      fetchCompanies();
     }
-  };
+  }, [user, fetchCompanies]);
 
   const addCompany = async (e: React.FormEvent) => {
     e.preventDefault();
