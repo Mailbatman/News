@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { NewsCategory, NewsFilters } from '@/types/news';
+import { NewsCategory, NewsFilters as NewsFiltersType } from '@/types/news';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 
 interface NewsFiltersProps {
-  onFiltersChange: (filters: NewsFilters) => void;
+  onFiltersChange: (filters: NewsFiltersType) => void;
 }
 
 const categories: NewsCategory[] = [
